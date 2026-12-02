@@ -50,7 +50,7 @@ Definitions are in `.claude/agents/`:
 
 ## How work flows
 
-The main session acts as the lead. It splits the work, hands pieces to agents, and is the only one that merges. Follow these steps for any change larger than a one-line fix. The `/work` command in `.claude/commands/work.md` starts this sequence for a described piece of work.
+The main session acts as the lead. It splits the work, hands pieces to agents, and is the only one that merges. Follow these steps for any change larger than a one-line fix. The `/work` skill in `.claude/skills/work/SKILL.md` starts this sequence for a described piece of work.
 
 1. **Plan.** List the pieces of work and which file each one touches. Two pieces that touch the same file are done one after the other, not in parallel.
 2. **Check the ground.** Run `structure-checker` before a round of several pieces, and fix what it reports first.
