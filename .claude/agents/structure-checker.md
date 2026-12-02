@@ -19,6 +19,10 @@ You check that the repository is in the shape the project expects. You change no
 | `IMPLEMENTATION_PLAN.md` | What is built, what is not, and how it was planned. |
 | `CLAUDE.md` | Short instructions for agents working in this repository. |
 | `.claude/agents/` | Agent definitions. |
+| `.claude/commands/` | Team commands, such as `/work`. |
+| `.claude/settings.json` | Shared hooks only. It must not contain `permissions.allow` rules; personal settings go in `.claude/settings.local.json`, which git ignores. |
+| `.claude/hooks/` | Scripts the hooks run. `guard-commit.js` blocks Claude's commits on `main` and commits while `npm test` fails. |
+| `CONTRIBUTING.md` | How a person sets up and starts work. Written in Thai. |
 
 ## Checks
 

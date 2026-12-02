@@ -5,6 +5,7 @@ A year-end reflection page played as a co-operative team game. Static page publi
 - What the game is: `GAME_DESIGN.md`
 - What is built and what is not: `IMPLEMENTATION_PLAN.md`
 - Publishing, access rules and data paths: `README.md` (in Thai, like the page's own text)
+- How a person sets up and starts work: `CONTRIBUTING.md` (in Thai)
 
 ## Commands
 
@@ -17,7 +18,7 @@ A year-end reflection page played as a co-operative team game. Static page publi
 - Never rename or reshape an existing data path. Add fields only.
 - Private content stays under `data/users/<id>/`. Nothing from a letter goes to a shared path unless its owner chose to share it.
 - Put database content on the page with `textContent`, never as HTML.
-- Work on a branch, not on `main`. Run `npm test` before committing.
+- Work on a branch, not on `main`. Run `npm test` before committing. A hook enforces both: `.claude/hooks/guard-commit.js` blocks any `git commit` you run on `main`, and any commit while `npm test` fails (tests are skipped when only Markdown files changed). Do not edit, disable or work around the hook; if it blocks something that should be allowed, tell the person.
 - Page text is Thai. Code comments follow the language already used in the file.
 
 ## Code design
@@ -48,11 +49,11 @@ Definitions are in `.claude/agents/`:
 
 ## How work flows
 
-The main session acts as the lead. It splits the work, hands pieces to agents, and is the only one that merges. Follow these steps for any change larger than a one-line fix.
+The main session acts as the lead. It splits the work, hands pieces to agents, and is the only one that merges. Follow these steps for any change larger than a one-line fix. The `/work` command in `.claude/commands/work.md` starts this sequence for a described piece of work.
 
 1. **Plan.** List the pieces of work and which file each one touches. Two pieces that touch the same file are done one after the other, not in parallel.
 2. **Check the ground.** Run `structure-checker` before a round of several pieces, and fix what it reports first.
-3. **Build.** One branch per piece, named `feature/...`, `fix/...`, `refactor/...` or `docs/...`. Give the piece to a `builder`, in its own worktree when pieces run in parallel. The lead may build a piece itself when it already holds the context; it still uses a branch.
+3. **Build.** One branch per piece, named `feature/...`, `fix/...`, `refactor/...` or `docs/...`. Give the piece to a `builder`, in its own worktree when pieces run in parallel. The lead may build a piece itself when it already holds the context; it still uses a branch, and it reads `.claude/agents/builder.md` first and follows it, because only a spawned `builder` is given that file automatically.
 4. **Test.** `npm test` must pass on the branch. Changed behaviour needs a check that would have failed before the change.
 5. **Review.** A `reviewer` that did not write the code reviews the branch. Give it the branch and what the change claims to do, not an opinion on whether it is correct.
 6. **Fix and re-review.** On FAIL, fix on the same branch and review again. On PASS, fix any "risk" finding that touches privacy or stored data before merging; other findings can be listed as follow-ups.
