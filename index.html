@@ -28,17 +28,23 @@
         <div class="bar" aria-hidden="true"><i id="hudBar"></i></div>
         <p class="hudstats"><span id="hudSealed"></span><span id="hudDays"></span></p>
         <p class="status" id="hudMsg" role="status"></p>
+        <p class="status" id="appStatus" role="status">กำลังเชื่อมต่อที่เก็บจดหมาย…</p>
       </div>
     </div>
   </section>
 
-  <section class="sheet" id="questBox">
-    <div class="pad">
-      <h2>ภารกิจของคุณ</h2>
-      <ol class="quests" id="quests"></ol>
-      <p class="subhead">ภารกิจเสริม</p>
-      <ol class="quests" id="sideQuests"></ol>
+  <nav class="tabs" id="tabs" aria-label="หน้าต่างๆ ของเกม">
+    <a href="#/letter" data-page="letter"><span aria-hidden="true">✉️</span><span>จดหมาย</span></a>
+    <a href="#/tree" data-page="tree"><span aria-hidden="true">🌲</span><span>ต้นไม้</span></a>
+    <a href="#/quests" data-page="quests"><span aria-hidden="true">🎯</span><span>ภารกิจ</span></a>
+    <a href="#/team" data-page="team"><span aria-hidden="true">💬</span><span>ทีม</span></a>
+    <a href="#/host" data-page="host" id="tabHost" hidden><span aria-hidden="true">⚙️</span><span>ผู้จัด</span></a>
+  </nav>
 
+  <div class="page stack" id="page-letter" data-page="letter" role="region" aria-label="จดหมาย" hidden>
+  <section class="sheet" id="letterBox">
+    <div class="pad">
+      <h2>จดหมายถึงตัวเอง</h2>
       <div id="letterArea">
         <p class="notice" id="notice"><strong>จดหมายนี้เป็นความลับของคุณ:</strong> <span id="noticeText"></span></p>
 
@@ -74,7 +80,7 @@
             <button type="submit" id="seal">ปิดผนึกจดหมาย +10 ✨</button>
             <button type="button" class="ghost" id="cancelRewrite" hidden>ยกเลิก เก็บฉบับเดิมไว้</button>
           </div>
-          <p class="status" id="writeStatus" role="status">กำลังเชื่อมต่อที่เก็บจดหมาย…</p>
+          <p class="status" id="writeStatus" role="status"></p>
         </form>
 
         <div id="sealed" hidden>
@@ -105,6 +111,29 @@
 
   <section id="myLetter" hidden></section>
 
+    <div class="sheet" id="goalBox" hidden>
+      <div class="pad">
+        <div>
+          <h2>เป้าหมายหนึ่งข้อสำหรับปีหน้า</h2>
+          <p class="hint">เก็บเป็นของส่วนตัว มีแค่คุณที่เห็น</p>
+        </div>
+        <div class="field">
+          <label for="goalText">ปีหน้าฉันจะ…</label>
+          <textarea id="goalText" maxlength="500"></textarea>
+        </div>
+        <div class="field">
+          <label for="buddyWho">คู่หูที่จะชวนคุยเรื่องเป้าหมายนี้ (ไม่บังคับ)</label>
+          <input class="text" id="buddyWho" type="text" autocomplete="off">
+          <div class="hits" id="buddyHits"></div>
+          <p class="hint" id="buddyPicked"></p>
+        </div>
+        <div class="actions"><button type="button" id="goalSave">บันทึกเป้าหมาย</button></div>
+        <p class="status" id="goalStatus" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page stack" id="page-tree" data-page="tree" role="region" aria-label="ต้นไม้ของทีม" hidden>
   <section class="sheet" id="treeBox">
     <div class="pad">
       <div>
@@ -147,6 +176,7 @@
             <button type="button" id="codeGo">ลองรหัส</button>
           </div>
           <p class="hint" id="codeText"></p>
+          <p class="myclue" id="capClue" hidden></p>
         </div>
         <div id="pubCluesBox" hidden>
           <p class="subhead">คำใบ้ที่ยังไม่มีใครถือ</p>
@@ -185,6 +215,17 @@
       </div>
     </div>
   </section>
+  </div>
+
+  <div class="page stack" id="page-quests" data-page="quests" role="region" aria-label="ภารกิจและความคืบหน้า" hidden>
+  <section class="sheet" id="questBox">
+    <div class="pad">
+      <h2>ภารกิจของคุณ</h2>
+      <ol class="quests" id="quests"></ol>
+      <p class="subhead">ภารกิจเสริม</p>
+      <ol class="quests" id="sideQuests"></ol>
+    </div>
+  </section>
 
   <section class="sheet" id="progressBox">
     <div class="pad">
@@ -199,7 +240,9 @@
       <ul class="badges" id="teamBadges"></ul>
     </div>
   </section>
+  </div>
 
+  <div class="page stack" id="page-team" data-page="team" role="region" aria-label="ทีม" hidden>
   <section class="sheet" id="feedBox">
     <div class="pad">
       <h2>กำลังใจและคำขอบคุณในทีม</h2>
@@ -208,7 +251,6 @@
     </div>
   </section>
 
-  <section class="stack" id="afterBox" hidden>
     <div class="sheet" id="teamLetter" hidden>
       <div class="stripe"></div>
       <div class="pad">
@@ -224,32 +266,13 @@
         <p class="hint">เป็นยอดรวมที่ไม่ระบุตัวคน ใช้คุยกันว่าทีมอยากเปลี่ยนอะไรหนึ่งอย่างในปีหน้า</p>
       </div>
     </div>
-    <div class="sheet" id="goalBox" hidden>
-      <div class="pad">
-        <div>
-          <h2>เป้าหมายหนึ่งข้อสำหรับปีหน้า</h2>
-          <p class="hint">เก็บเป็นของส่วนตัว มีแค่คุณที่เห็น</p>
-        </div>
-        <div class="field">
-          <label for="goalText">ปีหน้าฉันจะ…</label>
-          <textarea id="goalText" maxlength="500"></textarea>
-        </div>
-        <div class="field">
-          <label for="buddyWho">คู่หูที่จะชวนคุยเรื่องเป้าหมายนี้ (ไม่บังคับ)</label>
-          <input class="text" id="buddyWho" type="text" autocomplete="off">
-          <div class="hits" id="buddyHits"></div>
-          <p class="hint" id="buddyPicked"></p>
-        </div>
-        <div class="actions"><button type="button" id="goalSave">บันทึกเป้าหมาย</button></div>
-        <p class="status" id="goalStatus" role="status"></p>
-      </div>
-    </div>
-  </section>
 
   <section id="wall" hidden>
     <div class="letters" id="letters"></div>
   </section>
+  </div>
 
+  <div class="page stack" id="page-host" data-page="host" role="region" aria-label="ตั้งค่าสำหรับผู้จัด" hidden>
   <section class="sheet" id="hostBox" hidden>
     <div class="pad">
       <div>
@@ -273,6 +296,7 @@
       <p class="status" id="hostStatus" role="status"></p>
     </div>
   </section>
+  </div>
 </main>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -316,6 +340,7 @@
 <script src="tree.js"></script>
 <script src="capsule.js"></script>
 <script src="progress.js"></script>
+<script src="nav.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

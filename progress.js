@@ -157,7 +157,6 @@
 
   function renderAfter() {
     var openDay = isOpenDay(), capOpen = L.capsuleOpen();
-    $("afterBox").hidden = !openDay;
     $("teamLetter").hidden = !capOpen;
     var ul = $("wishes"); ul.textContent = "";
     if (capOpen) S.wishes.forEach(function (t) { ul.appendChild(el("li", "", t)); });
@@ -180,7 +179,7 @@
   }
 
   function renderHost() {
-    $("hostBox").hidden = !(S.canEdit && S.db && S.ready);
+    $("hostBox").hidden = !L.canSeeHost();
     if (!S.canEdit) return;
     if (!S.hostDirty) {
       $("cfgTeam").value = S.cfg.teamSize > 0 ? String(S.cfg.teamSize) : "";

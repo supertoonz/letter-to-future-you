@@ -1,6 +1,7 @@
 (function () {
   var out = [], $ = function (i) { return document.getElementById(i); }, store = window.__store;
   function ok(name, cond, extra) { out.push((cond ? "PASS " : "FAIL ") + name + (extra !== undefined ? "  [" + extra + "]" : "")); }
+  function shown() { return Array.prototype.filter.call(document.querySelectorAll(".page"), function (p) { return !p.hidden; }).map(function (p) { return p.dataset.page; }).join(","); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function hash(salt, code) { var s = salt + ":" + code, h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0; i < s.length; i++) { var ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(16) + "-" + (h1 >>> 0).toString(16); }
   function type(id, v) { $(id).value = v; $(id).dispatchEvent(new Event("input", { bubbles: true })); }
@@ -10,6 +11,8 @@
     ok("old data: heavy moods do not wilt the tree (47 light over 4 letters is level 4)", $("tree").dataset.state === "lush" && $("tree").dataset.level === "4", $("tree").dataset.state + " L" + $("tree").dataset.level);
     ok("old care doc capped at 5 water", $("hudLight").textContent.indexOf("47") >= 0, $("hudLight").textContent); // 4*10 + 5 + 2
     ok("form visible for new player", !$("write").hidden && $("sealed").hidden);
+    ok("new player starts on the letter page, one page at a time", shown() === "letter", shown());
+    ok("editor sees the host tab", !$("tabHost").hidden);
     ok("host panel visible for editor", !$("hostBox").hidden);
     ok("dates rendered from config default", $("pmDay").textContent === "22 DEC" && $("keyh").textContent.indexOf("22 ธ.ค. 2026") >= 0, $("pmDay").textContent);
     // host: config + code
@@ -26,6 +29,7 @@
     type("q1", "proud of launch"); type("q3", "better at focus"); type("wish", "ขอให้ทีมได้พักมากขึ้น"); type("key", "1234");
     $("write").dispatchEvent(new Event("submit", { cancelable: true })); await wait(3500);
     var letter = store["data/users/u_a/letter"], leaf = letter && store["tree/" + letter.treeId];
+    ok("after sealing, the page moves to the tree", shown() === "tree" && location.hash === "#/tree", shown());
     ok("letter sealed privately with wish", letter && letter.wish === "ขอให้ทีมได้พักมากขึ้น" && letter.key === "1234");
     ok("tree leaf has mood and clue, no text", leaf && leaf.mood === "tired" && Number.isInteger(leaf.clue) && Object.keys(leaf).length === 2, JSON.stringify(leaf));
     ok("my clue shown", !$("myClue").hidden && $("myClue").textContent.indexOf(cc.clues[leaf.clue]) >= 0, $("myClue").textContent);
@@ -64,11 +68,11 @@
     ok("wrong guess counted, not solved", store["guesses/u_a"].n === 1 && !store["capsule/state"], $("capStatus").textContent);
     type("codeTry", sols[0]); $("codeGo").click(); await wait(120);
     ok("right guess solves", store["capsule/state"] && store["capsule/state"].solvedAt > 0 && $("locks").children[2].className === "open" && $("codeRow").hidden);
-    ok("capsule not open before open day; wish still private", $("capsule").dataset.open === "0" && $("afterBox").hidden && !Object.keys(store).some(function (p) { return p.indexOf("wishes/") === 0; }), $("capText").textContent);
+    ok("capsule not open before open day; wish still private", $("capsule").dataset.open === "0" && $("teamLetter").hidden && $("goalBox").hidden && !Object.keys(store).some(function (p) { return p.indexOf("wishes/") === 0; }), $("capText").textContent);
     ok("wall and mood summary hidden before open day", $("wall").hidden && $("moodSum").hidden);
     // open day
     type("cfgOpen", "2026-11-01"); $("cfgSave").click(); await wait(200);
-    ok("open day view", !$("openday").hidden && $("write").hidden && $("sealed").hidden && !$("afterBox").hidden);
+    ok("open day view", !$("openday").hidden && $("write").hidden && $("sealed").hidden && !$("goalBox").hidden);
     ok("capsule opens and wish published once, unnamed", $("capsule").dataset.open === "1" && Object.keys(store).filter(function (p) { return p.indexOf("wishes/") === 0; }).length === 1 && $("wishes").textContent.indexOf("พักมากขึ้น") >= 0 && !!store["data/users/u_a/letter"].wishId, $("wishes").textContent);
     ok("mood summary with 5 letters", !$("moodSum").hidden && $("moodRows").textContent.indexOf("4 คน") >= 0, $("moodRows").textContent);
     type("keyTry", "9999"); $("open").click(); await wait(30);
