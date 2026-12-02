@@ -11,4 +11,5 @@ esac
 url="file://$ROOT/preview.html$q"
 echo "Preview: $url"
 echo "You are Anong, the host. Add &me=u_b to the address to play as Boon, a teammate who is not the host."
-[ -z "$NO_OPEN" ] && { open "$url" 2>/dev/null || xdg-open "$url" 2>/dev/null || true; }
+# set NO_OPEN=1 to build preview.html without opening a browser
+if [ -z "$NO_OPEN" ]; then open "$url" 2>/dev/null || xdg-open "$url" 2>/dev/null || true; fi
