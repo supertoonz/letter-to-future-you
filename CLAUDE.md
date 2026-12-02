@@ -18,7 +18,7 @@ A year-end reflection page played as a co-operative team game. Static page publi
 - Never rename or reshape an existing data path. Add fields only.
 - Private content stays under `data/users/<id>/`. Nothing from a letter goes to a shared path unless its owner chose to share it.
 - Put database content on the page with `textContent`, never as HTML.
-- Work on a branch, not on `main`. Run `npm test` before committing.
+- Work on a branch, not on `main`. Run `npm test` before committing. A hook enforces both: `.claude/hooks/guard-commit.js` blocks any `git commit` you run on `main`, and any commit while `npm test` fails (tests are skipped when only Markdown files changed). Do not edit, disable or work around the hook; if it blocks something that should be allowed, tell the person.
 - Page text is Thai. Code comments follow the language already used in the file.
 
 ## Code design
