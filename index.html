@@ -7,263 +7,98 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Mali:wght@400;600&display=swap" rel="stylesheet">
-<style>
-/* Layout idea: one airmail letter sheet on a desk; below it a shared tree whose health follows the team's mood. */
-:root {
-  --paper: #eef1f6;
-  --sheet: #ffffff;
-  --ink: #1b2a4a;
-  --muted: #5a6783;
-  --line: #d3dae6;
-  --red: #c4303b;
-  --blue: #2b4f9e;
-  --tree: #2f6b4f; --tree-2: #3b8061; --star: #dba021;
-  --pale-1: #8fae7a; --pale-2: #a5bf8c; --wilt-1: #9a8560; --wilt-2: #ad9a72; --star-dim: #c9b98a;
-  --font-display: "Mali", "IBM Plex Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
-  --font-body: "IBM Plex Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0f141e; --sheet: #19202e; --ink: #e7ebf4; --muted: #9ba6be;
-    --line: #2f3a50; --red: #f0747c; --blue: #86a6ee;
-    --tree: #25543f; --tree-2: #2f6a50; --star: #f0c04a;
-    --pale-1: #6f8a5e; --pale-2: #819b6c; --wilt-1: #7a6a4b; --wilt-2: #8b7a58; --star-dim: #8f8462;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #0f141e; --sheet: #19202e; --ink: #e7ebf4; --muted: #9ba6be;
-  --line: #2f3a50; --red: #f0747c; --blue: #86a6ee;
-  --tree: #25543f; --tree-2: #2f6a50; --star: #f0c04a;
-  --pale-1: #6f8a5e; --pale-2: #819b6c; --wilt-1: #7a6a4b; --wilt-2: #8b7a58; --star-dim: #8f8462;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body {
-  background: var(--paper); color: var(--ink);
-  font-family: var(--font-body); font-size: 16px; line-height: 1.65;
-  padding: 32px 16px 64px;
-}
-main { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
-.sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-.stripe {
-  height: 12px;
-  background: repeating-linear-gradient(135deg,
-    var(--red) 0 14px, transparent 14px 28px, var(--blue) 28px 42px, transparent 42px 56px);
-}
-.pad { padding: 28px 28px 32px; display: flex; flex-direction: column; gap: 20px; }
-@media (max-width: 480px) { .pad { padding: 20px 18px 24px; } }
-header.top { display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; line-height: 1.25; margin: 0 0 6px; text-wrap: balance; }
-h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; margin: 0; text-wrap: balance; }
-.lede { margin: 0; color: var(--muted); }
-.postmark {
-  flex: none; width: 104px; height: 104px; border-radius: 50%;
-  border: 2px solid var(--blue); color: var(--blue);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; transform: rotate(-8deg); line-height: 1.2;
-  font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
-}
-.postmark b { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.notice { border-left: 4px solid var(--red); padding: 10px 14px; background: var(--paper); border-radius: 0 4px 4px 0; margin: 0; }
-.notice strong { color: var(--red); }
-form { display: flex; flex-direction: column; gap: 22px; }
-.field { display: flex; flex-direction: column; gap: 6px; }
-label { font-weight: 600; }
-.hint { color: var(--muted); font-size: .875rem; margin: 0; }
-textarea {
-  width: 100%; min-height: 128px; resize: vertical;
-  font-family: var(--font-display); font-size: 1rem; line-height: 32px; color: var(--ink);
-  padding: 0 12px; border: 1px solid var(--line); border-radius: 4px;
-  background: var(--sheet) repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px);
-  background-attachment: local;
-}
-textarea:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-input.key {
-  font: inherit; font-size: 1.25rem; letter-spacing: .4em; width: 7.5em; padding: 8px 12px;
-  border: 1px solid var(--line); border-radius: 4px; background: var(--sheet); color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-input.key:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
-.moodgroup { display: flex; flex-direction: column; gap: 6px; }
-.moodgroup > p { margin: 0; font-size: .875rem; color: var(--muted); }
-.moodgroup > p b { color: var(--ink); font-weight: 600; }
-.moods { display: flex; flex-wrap: wrap; gap: 8px; }
-.mood { position: relative; font-weight: 400; }
-.mood input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.mood span { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px 4px 4px; }
-.mood i, .moodline i {
-  width: 30px; height: 30px; border-radius: 50%; background: var(--c);
-  display: inline-grid; place-items: center; font-style: normal; flex: none;
-}
-.mood input:checked + span { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); font-weight: 600; }
-.mood input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
-.moodline { display: flex; align-items: center; gap: 8px; margin: 0; }
-.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-button {
-  font: inherit; font-weight: 600; cursor: pointer; border-radius: 4px;
-  padding: 10px 20px; border: 1px solid var(--ink); background: var(--ink); color: var(--sheet);
-}
-button.ghost { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 500; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-.status { color: var(--muted); font-size: .9rem; margin: 0; min-height: 1.5em; }
-.status.err { color: var(--red); }
-.count { font-family: var(--font-display); font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--blue); }
-.countrow { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-
-/* ต้นไม้ */
-.treestate { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 500; }
-.treestate i { width: 14px; height: 14px; border-radius: 50%; background: var(--tree-2); border: 1px solid var(--line); flex: none; }
-.tree { position: relative; width: 100%; max-width: 460px; margin: 0 auto; aspect-ratio: 4 / 5; }
-.tree[data-state="pale"], .treestate[data-state="pale"] { --tree: var(--pale-1); --tree-2: var(--pale-2); }
-.tree[data-state="wilted"], .treestate[data-state="wilted"] { --tree: var(--wilt-1); --tree-2: var(--wilt-2); --star: var(--star-dim); }
-.tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tree polygon, .tree rect { transition: fill .8s; }
-.lights { display: none; }
-.tree[data-state="lush"] .lights { display: inline; }
-.lights circle { animation: twinkle 1.8s ease-in-out infinite; }
-.lights circle:nth-child(3n) { animation-delay: .6s; }
-.lights circle:nth-child(3n+1) { animation-delay: 1.2s; }
-@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-#decos, #orns, #rain { position: absolute; inset: 0; }
-#decos, #rain { pointer-events: none; }
-.deco { position: absolute; transform: translate(-50%, -50%); font-size: clamp(12px, 3.8vw, 18px); line-height: 1; }
-#rain { overflow: hidden; }
-#rain i { position: absolute; top: -4%; width: 6px; height: 12px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: var(--blue); opacity: 0; }
-.tree.raining #rain i { animation: fall 1.2s ease-in var(--d, 0s) both; }
-@keyframes fall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(560px); opacity: 0; } }
-.orn {
-  position: absolute; transform: translate(-50%, -50%);
-  padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ink);
-  font: inherit; font-weight: 500;
-}
-div.orn { cursor: default; }
-.orn .hang { display: flex; flex-direction: column; align-items: center; gap: 2px; transform-origin: 50% 0; }
-.orn svg text { font-size: 10px; text-anchor: middle; }
-.orn svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3)); }
-.orn .tag {
-  font-size: .68rem; line-height: 1.35; background: var(--sheet); border: 1px solid var(--line);
-  border-radius: 999px; padding: 0 6px; max-width: 5.5em;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.orn.mine .tag { border-color: var(--red); color: var(--red); font-weight: 600; }
-button.orn:hover .hang { transform: rotate(-4deg); }
-.orn.arrive .hang { animation: swing 1.8s ease-out; }
-@keyframes swing {
-  0% { transform: translateY(-48px); opacity: 0; }
-  22% { transform: translateY(0) rotate(11deg); opacity: 1; }
-  45% { transform: rotate(-8deg); }
-  68% { transform: rotate(5deg); }
-  85% { transform: rotate(-2deg); }
-  100% { transform: rotate(0); }
-}
-.care { display: flex; flex-direction: column; gap: 16px; border-top: 1px solid var(--line); padding-top: 20px; }
-.carerow { display: flex; flex-direction: column; gap: 8px; }
-.decopick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.decopick button { padding: 6px 10px; background: transparent; border-color: var(--line); font-size: 1.15rem; line-height: 1; }
-
-/* จดหมายที่เปิดแล้ว */
-.letters { display: flex; flex-direction: column; gap: 24px; }
-.letter h3 { font-family: var(--font-display); font-size: 1.15rem; margin: 0; }
-.letter .q { color: var(--muted); font-size: .875rem; margin: 0; }
-.letter .a { font-family: var(--font-display); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.letter .qa { display: flex; flex-direction: column; gap: 2px; }
-.letter.mine { border-color: var(--blue); }
-
-/* ตอนปิดผนึก */
-.sealfx {
-  position: fixed; inset: 0; z-index: 10;
-  display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center;
-  background: var(--paper); padding: 16px; text-align: center;
-}
-.sealfx svg { width: min(280px, 70vw); height: auto; overflow: visible; animation: fly .8s 2.1s ease-in forwards; }
-.sealfx p { margin: 0; font-family: var(--font-display); font-size: 1.15rem; animation: fadeout .4s 2.1s forwards; }
-.fx-paper { animation: slip .7s ease-in-out both; }
-.fx-flap { transform-box: fill-box; transform-origin: 50% 0; animation: flap .5s .7s ease-in both; }
-.fx-stamp { transform-box: fill-box; transform-origin: center; animation: stamp .35s 1.3s cubic-bezier(.2, 1.6, .4, 1) both; }
-@keyframes slip { from { transform: translateY(-72px); } to { transform: translateY(0); } }
-@keyframes flap { from { transform: scaleY(-1); } to { transform: scaleY(1); } }
-@keyframes stamp { from { transform: scale(2.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@keyframes fly { to { transform: translateY(-70vh) scale(.15); opacity: 0; } }
-@keyframes fadeout { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .orn.arrive .hang, button.orn:hover .hang, .lights circle { animation: none; transform: none; }
-  .tree polygon, .tree rect { transition: none; }
-}
-[hidden] { display: none !important; }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main>
-  <section class="sheet">
+<main id="main">
+  <section class="sheet" id="topBox">
     <div class="stripe"></div>
     <div class="pad">
       <header class="top">
         <div>
           <h1>Letter to future you</h1>
-          <p class="lede">Write to yourself about work. Open it here in 20 days.</p>
+          <p class="lede" id="lede">เขียนถึงตัวเองเรื่องงาน แล้วมาเปิดพร้อมกันทั้งทีม</p>
         </div>
-        <div class="postmark" aria-label="เปิดจดหมายได้ตั้งแต่วันที่ 23 ธันวาคม 2026">
-          <span>Open on</span><b>23 DEC</b><span>2026</span>
+        <div class="postmark" id="postmark">
+          <span>Open on</span><b id="pmDay">22 DEC</b><span id="pmYear">2026</span>
         </div>
       </header>
-
-      <p class="notice"><strong>จดหมายนี้เป็นความลับของคุณ:</strong> คุณถือกุญแจคนเดียว ตั้งแต่วันที่ 23 ธ.ค. 2026 คุณจะเปิดอ่านหรือไม่เปิดก็ได้ ถ้าอยากแชร์ ก็เปิดอ่านให้เพื่อนฟังได้ สิ่งเดียวที่ไปอยู่บนต้นไม้ของทีมคือสีความรู้สึก ซึ่งไม่มีชื่อกำกับ ไม่มีใครรู้ว่าซองไหนเป็นของใคร</p>
-
-      <form id="write" novalidate>
-        <fieldset>
-          <legend>ตอนนี้รู้สึกกับปีนี้ยังไง</legend>
-          <div id="moods"></div>
-          <p class="hint">เลือกหนึ่งอย่างตามที่รู้สึกจริง ซองบนต้นไม้ไม่มีชื่อ ทีมเห็นแค่สีรวมกัน และต้นไม้จะเปลี่ยนตามความรู้สึกของทั้งทีม</p>
-        </fieldset>
-        <div class="field">
-          <label for="q1">ปีนี้ภูมิใจกับอะไรที่สุด</label>
-          <textarea id="q1" name="q1" maxlength="4000"></textarea>
-        </div>
-        <div class="field">
-          <label for="q2">ปีนี้อะไรยากที่สุด และได้เรียนรู้อะไร</label>
-          <textarea id="q2" name="q2" maxlength="4000"></textarea>
-        </div>
-        <div class="field">
-          <label for="q3">ปีหน้าอยากเก่งขึ้นเรื่องอะไร หรืออยากเป็นคนทำงานแบบไหน</label>
-          <textarea id="q3" name="q3" maxlength="4000"></textarea>
-        </div>
-        <div class="field">
-          <label for="key">ตั้งรหัสกุญแจ 4 หลัก</label>
-          <p class="hint" id="keyh">ใช้เปิดจดหมายในวันที่ 23 ธ.ค. ตั้งเลขที่จำได้ และอย่าใช้รหัสผ่านจริงของคุณ</p>
-          <input class="key" id="key" name="key" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="keyh">
-        </div>
-        <div class="actions">
-          <button type="submit" id="seal">ปิดผนึกจดหมาย</button>
-          <button type="button" class="ghost" id="cancelRewrite" hidden>ยกเลิก เก็บฉบับเดิมไว้</button>
-        </div>
-        <p class="status" id="writeStatus" role="status">กำลังเชื่อมต่อที่เก็บจดหมาย…</p>
-      </form>
-
-      <div id="sealed" hidden>
-        <h2>จดหมายของคุณแขวนอยู่บนต้นไม้แล้ว</h2>
-        <div class="countrow"><span class="count" id="days">21</span><span>วัน จนถึงวันที่เปิดได้ 23 ธ.ค. 2026</span></div>
-        <p class="lede">กุญแจอยู่ที่คุณคนเดียว จำรหัสกุญแจที่ตั้งไว้ให้ดี ก่อนถึงวันนั้นจดหมายเปิดไม่ได้ และเมื่อถึงวันแล้วจะเปิดหรือไม่เปิดก็ได้</p>
-        <div class="actions"><button type="button" class="ghost" id="rewrite">เขียนใหม่ทับฉบับเดิม</button></div>
+      <div class="hud" aria-label="ความคืบหน้าของทีม">
+        <p class="hudline"><b id="hudLevel">🌲 เลเวล 1 เมล็ด</b><span id="hudLight"></span></p>
+        <div class="bar" aria-hidden="true"><i id="hudBar"></i></div>
+        <p class="hudstats"><span id="hudSealed"></span><span id="hudDays"></span></p>
+        <p class="status" id="hudMsg" role="status"></p>
       </div>
+    </div>
+  </section>
 
-      <div id="openday" hidden>
-        <h2>ถึงวันเปิดจดหมายแล้ว</h2>
-        <p class="lede" id="opendayText">กำลังโหลดจดหมาย…</p>
-        <div class="field" id="keyRow" hidden>
-          <label for="keyTry">ใส่รหัสกุญแจของคุณ</label>
-          <input class="key" id="keyTry" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
+  <section class="sheet" id="questBox">
+    <div class="pad">
+      <h2>ภารกิจของคุณ</h2>
+      <ol class="quests" id="quests"></ol>
+      <p class="subhead">ภารกิจเสริม</p>
+      <ol class="quests" id="sideQuests"></ol>
+
+      <div id="letterArea">
+        <p class="notice" id="notice"><strong>จดหมายนี้เป็นความลับของคุณ:</strong> <span id="noticeText"></span></p>
+
+        <form id="write" novalidate>
+          <fieldset>
+            <legend>ตอนนี้รู้สึกกับปีนี้ยังไง</legend>
+            <div id="moods"></div>
+            <p class="hint">เลือกหนึ่งอย่างตามที่รู้สึกจริง ซองบนต้นไม้ไม่มีชื่อ ทุกความรู้สึกได้แสง ✨ เท่ากัน และไม่มีความรู้สึกไหนทำให้ต้นไม้แย่ลง</p>
+          </fieldset>
+          <div class="field">
+            <label for="q1">ปีนี้ภูมิใจกับอะไรที่สุด</label>
+            <textarea id="q1" name="q1" maxlength="4000"></textarea>
+          </div>
+          <div class="field">
+            <label for="q2">ปีนี้อะไรยากที่สุด และได้เรียนรู้อะไร</label>
+            <textarea id="q2" name="q2" maxlength="4000"></textarea>
+          </div>
+          <div class="field">
+            <label for="q3">ปีหน้าอยากเก่งขึ้นเรื่องอะไร หรืออยากเป็นคนทำงานแบบไหน</label>
+            <textarea id="q3" name="q3" maxlength="4000"></textarea>
+          </div>
+          <div class="field">
+            <label for="wish">คำอวยพรถึงทีมในปีหน้า (ไม่บังคับ)</label>
+            <p class="hint" id="wishh">หนึ่งบรรทัด ไม่มีชื่อกำกับ จะถูกเก็บในแคปซูลของทีม และเปิดอ่านพร้อมกันเมื่อแคปซูลเปิด</p>
+            <input class="text" id="wish" name="wish" type="text" maxlength="140" autocomplete="off" aria-describedby="wishh">
+          </div>
+          <div class="field">
+            <label for="key">ตั้งรหัสกุญแจ 4 หลัก</label>
+            <p class="hint" id="keyh"></p>
+            <input class="key" id="key" name="key" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="keyh">
+          </div>
+          <div class="actions">
+            <button type="submit" id="seal">ปิดผนึกจดหมาย +10 ✨</button>
+            <button type="button" class="ghost" id="cancelRewrite" hidden>ยกเลิก เก็บฉบับเดิมไว้</button>
+          </div>
+          <p class="status" id="writeStatus" role="status">กำลังเชื่อมต่อที่เก็บจดหมาย…</p>
+        </form>
+
+        <div id="sealed" hidden>
+          <h3>จดหมายของคุณแขวนอยู่บนต้นไม้แล้ว</h3>
+          <div class="countrow"><span class="count" id="days">20</span><span id="daysText"></span></div>
+          <p class="lede">กุญแจอยู่ที่คุณคนเดียว จำรหัสกุญแจที่ตั้งไว้ให้ดี ก่อนถึงวันนั้นจดหมายเปิดไม่ได้ และเมื่อถึงวันแล้วจะเปิดหรือไม่เปิดก็ได้</p>
+          <div class="actions"><button type="button" class="ghost" id="rewrite">เขียนใหม่ทับฉบับเดิม</button></div>
         </div>
-        <div class="actions">
-          <button type="button" id="open">ใช้กุญแจเปิดจดหมายของฉัน</button>
-          <button type="button" class="ghost" id="forgot" hidden>ลืมรหัส</button>
-          <button type="button" id="share" hidden>แชร์ให้ทีมอ่านบนหน้านี้</button>
-          <button type="button" class="ghost" id="unshare" hidden>เลิกแชร์</button>
+
+        <div id="openday" hidden>
+          <h3>ถึงวันเปิดจดหมายแล้ว</h3>
+          <p class="lede" id="opendayText">กำลังโหลดจดหมาย…</p>
+          <div class="field" id="keyRow" hidden>
+            <label for="keyTry">ใส่รหัสกุญแจของคุณ</label>
+            <input class="key" id="keyTry" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
+          </div>
+          <div class="actions">
+            <button type="button" id="open">ใช้กุญแจเปิดจดหมายของฉัน</button>
+            <button type="button" class="ghost" id="forgot" hidden>ลืมรหัส</button>
+            <button type="button" id="share" hidden>แชร์คำตอบที่เลือกให้ทีมอ่าน</button>
+            <button type="button" class="ghost" id="unshare" hidden>เลิกแชร์</button>
+          </div>
+          <p class="status" id="openStatus" role="status"></p>
         </div>
-        <p class="status" id="openStatus" role="status"></p>
       </div>
     </div>
   </section>
@@ -276,8 +111,8 @@ button.orn:hover .hang { transform: rotate(-4deg); }
         <h2>ต้นไม้ของทีม</h2>
         <p class="lede" id="treeText">ปิดผนึกแล้ว จดหมายของคุณจะมาแขวนอยู่บนต้นนี้</p>
       </div>
-      <p class="treestate" id="treeState" data-state="green"><i></i><span id="treeStateText">ต้นไม้เขียวดี</span></p>
-      <div class="tree" id="tree" data-state="green">
+      <p class="treestate" id="treeState" data-state="pale"><i></i><span id="treeStateText"></span></p>
+      <div class="tree" id="tree" data-state="pale" data-level="1">
         <svg viewBox="0 0 400 500" aria-hidden="true">
           <rect x="182" y="425" width="36" height="48" rx="3" fill="var(--muted)"/>
           <polygon points="200,215 34,432 366,432" fill="var(--tree)"/>
@@ -300,16 +135,50 @@ button.orn:hover .hang { transform: rotate(-4deg); }
         <div id="orns"></div>
         <div id="rain" aria-hidden="true"></div>
       </div>
+
+      <div class="capsule" id="capsule" data-open="0">
+        <h3>🎁 แคปซูลของทีม</h3>
+        <p class="hint" id="capText"></p>
+        <ul class="locks" id="locks"></ul>
+        <div class="field" id="codeRow" hidden>
+          <label for="codeTry">ใส่รหัสทีม 4 หลัก</label>
+          <div class="inline">
+            <input class="key" id="codeTry" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="codeText">
+            <button type="button" id="codeGo">ลองรหัส</button>
+          </div>
+          <p class="hint" id="codeText"></p>
+        </div>
+        <div id="pubCluesBox" hidden>
+          <p class="subhead">คำใบ้ที่ยังไม่มีใครถือ</p>
+          <ul class="clues" id="pubClues"></ul>
+        </div>
+        <p class="status" id="capStatus" role="status"></p>
+      </div>
+
       <div class="care">
         <div class="carerow">
-          <div class="actions">
-            <button type="button" id="water" disabled>รดน้ำต้นไม้</button>
-            <span class="hint" id="waterText">รดได้คนละครั้งต่อวัน ยิ่งช่วยกันรด ต้นไม้ยิ่งเขียว</span>
+          <label for="noteText">รดน้ำต้นไม้ด้วยข้อความให้กำลังใจทีม</label>
+          <div class="inline">
+            <input class="text" id="noteText" type="text" maxlength="140" autocomplete="off" aria-describedby="waterText">
+            <button type="button" id="water" disabled>💧 รดน้ำ +1 ✨</button>
           </div>
+          <p class="hint" id="waterText"></p>
         </div>
         <div class="carerow">
-          <p class="hint" id="decoText">แขวนของประดับได้คนละ 3 ชิ้น</p>
+          <p class="hint" id="decoText"></p>
           <div class="decopick" id="decoPick"></div>
+          <div class="thankform" id="thankForm" hidden>
+            <label for="thankWho">ขอบคุณใคร (พิมพ์ชื่อเพื่อค้นหา เว้นว่างได้ถ้าขอบคุณทั้งทีม)</label>
+            <input class="text" id="thankWho" type="text" autocomplete="off">
+            <div class="hits" id="thankHits"></div>
+            <p class="hint" id="thankPicked"></p>
+            <label for="thankMsg">ขอบคุณเรื่องอะไร</label>
+            <input class="text" id="thankMsg" type="text" maxlength="140" autocomplete="off">
+            <div class="actions">
+              <button type="button" id="thankSave">แขวนคำขอบคุณ +2 ✨</button>
+              <button type="button" class="ghost" id="thankCancel">ยกเลิก</button>
+            </div>
+          </div>
           <div class="actions"><button type="button" class="ghost" id="decoClear" hidden>เอาของประดับของฉันออก</button></div>
         </div>
         <p class="status" id="careStatus" role="status"></p>
@@ -317,8 +186,92 @@ button.orn:hover .hang { transform: rotate(-4deg); }
     </div>
   </section>
 
+  <section class="sheet" id="progressBox">
+    <div class="pad">
+      <div>
+        <h2>ความคืบหน้าของฉัน</h2>
+        <p class="hint">ส่วนนี้มีแค่คุณที่เห็น</p>
+      </div>
+      <p class="treestate" id="myTitle"></p>
+      <p class="myclue" id="myClue" hidden></p>
+      <ul class="badges" id="myBadges"></ul>
+      <p class="subhead">เหรียญของทีม</p>
+      <ul class="badges" id="teamBadges"></ul>
+    </div>
+  </section>
+
+  <section class="sheet" id="feedBox">
+    <div class="pad">
+      <h2>กำลังใจและคำขอบคุณในทีม</h2>
+      <p class="hint" id="feedEmpty">ยังไม่มีข้อความ รดน้ำต้นไม้เพื่อฝากข้อความแรกให้ทีม</p>
+      <ul class="feed" id="feed"></ul>
+    </div>
+  </section>
+
+  <section class="stack" id="afterBox" hidden>
+    <div class="sheet" id="teamLetter" hidden>
+      <div class="stripe"></div>
+      <div class="pad">
+        <h2>จดหมายจากทีม ถึงทีมในปีหน้า</h2>
+        <p class="hint" id="wishEmpty">กำลังรวบรวมคำอวยพร แต่ละบรรทัดจะปรากฏเมื่อเจ้าของเปิดหน้านี้</p>
+        <ul class="wishes" id="wishes"></ul>
+      </div>
+    </div>
+    <div class="sheet" id="moodSum" hidden>
+      <div class="pad">
+        <h2>ความรู้สึกของทีมตอนเขียนจดหมาย</h2>
+        <ul class="locks" id="moodRows"></ul>
+        <p class="hint">เป็นยอดรวมที่ไม่ระบุตัวคน ใช้คุยกันว่าทีมอยากเปลี่ยนอะไรหนึ่งอย่างในปีหน้า</p>
+      </div>
+    </div>
+    <div class="sheet" id="goalBox" hidden>
+      <div class="pad">
+        <div>
+          <h2>เป้าหมายหนึ่งข้อสำหรับปีหน้า</h2>
+          <p class="hint">เก็บเป็นของส่วนตัว มีแค่คุณที่เห็น</p>
+        </div>
+        <div class="field">
+          <label for="goalText">ปีหน้าฉันจะ…</label>
+          <textarea id="goalText" maxlength="500"></textarea>
+        </div>
+        <div class="field">
+          <label for="buddyWho">คู่หูที่จะชวนคุยเรื่องเป้าหมายนี้ (ไม่บังคับ)</label>
+          <input class="text" id="buddyWho" type="text" autocomplete="off">
+          <div class="hits" id="buddyHits"></div>
+          <p class="hint" id="buddyPicked"></p>
+        </div>
+        <div class="actions"><button type="button" id="goalSave">บันทึกเป้าหมาย</button></div>
+        <p class="status" id="goalStatus" role="status"></p>
+      </div>
+    </div>
+  </section>
+
   <section id="wall" hidden>
     <div class="letters" id="letters"></div>
+  </section>
+
+  <section class="sheet" id="hostBox" hidden>
+    <div class="pad">
+      <div>
+        <h2>ตั้งค่าสำหรับผู้จัด</h2>
+        <p class="hint">เห็นเฉพาะคนที่มีสิทธิ์แก้ไขหน้านี้</p>
+      </div>
+      <div class="field">
+        <label for="cfgTeam">จำนวนคนในทีม</label>
+        <input class="text" id="cfgTeam" type="number" min="1" max="500" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="cfgOpen">วันเปิดจดหมาย</label>
+        <input class="text" id="cfgOpen" type="date">
+      </div>
+      <label class="pickrow"><input type="checkbox" id="cfgReveal"> แสดงคำใบ้ที่ยังไม่มีใครถือให้ทุกคนเห็น</label>
+      <div class="actions"><button type="button" id="cfgSave">บันทึกการตั้งค่า</button></div>
+      <div class="field">
+        <p class="hint" id="codeState"></p>
+        <div class="actions"><button type="button" class="ghost" id="codeStart">เริ่มรหัสทีม</button></div>
+      </div>
+      <p class="status" id="hostStatus" role="status"></p>
+    </div>
   </section>
 </main>
 
@@ -351,476 +304,13 @@ button.orn:hover .hang { transform: rotate(-4deg); }
     <polygon class="fx-flap" points="20,70 220,70 120,146" fill="var(--env, var(--paper))" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
     <g class="fx-stamp">
       <circle cx="120" cy="142" r="24" fill="var(--red)"/>
-      <text x="120" y="146" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" font-family="sans-serif">23 DEC</text>
+      <text x="120" y="146" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" font-family="sans-serif" id="fxDate">22 DEC</text>
     </g>
   </svg>
   <p role="status">ปิดผนึกแล้ว กุญแจอยู่ที่คุณ ซองไม่มีชื่อกำลังไปแขวนบนต้นไม้</p>
 </div>
 
-<script>
-(function () {
-  "use strict";
-  var OPEN_AT = new Date("2026-12-23T00:00:00+07:00").getTime();
-  var QUESTIONS = [
-    ["q1", "ปีนี้ภูมิใจกับอะไรที่สุด"],
-    ["q2", "ปีนี้อะไรยากที่สุด และได้เรียนรู้อะไร"],
-    ["q3", "ปีหน้าอยากเก่งขึ้นเรื่องอะไร หรืออยากเป็นคนทำงานแบบไหน"]
-  ];
-  // key, หน้า, ชื่อ, สีซอง, ผลต่อต้นไม้ (+1 สดใส, 0 กลางๆ, -1 หนักใจ)
-  var MOODS = [
-    ["proud", "🤩", "ภูมิใจ", "#f6d365", 1],
-    ["happy", "😊", "มีความสุข", "#f9b4c4", 1],
-    ["grateful", "🙏", "ขอบคุณ", "#f8c291", 1],
-    ["relieved", "😌", "โล่งใจ", "#a9dcd3", 1],
-    ["fired", "🔥", "ไฟแรง", "#f19a8e", 1],
-    ["growing", "🌱", "กำลังเติบโต", "#cfe8a9", 1],
-    ["neutral", "😐", "เฉยๆ", "#e3d5b8", 0],
-    ["mixed", "🥲", "ปนๆ กัน", "#d5d9e0", 0],
-    ["tired", "🥱", "เหนื่อย", "#a9c4e8", -1],
-    ["worried", "😬", "กังวล", "#d9c2ee", -1],
-    ["confused", "🤔", "ยังสับสน", "#b8c9d6", -1],
-    ["down", "😞", "ท้อ", "#9fb0cc", -1]
-  ];
-  var GROUPS = [
-    [1, "ด้านสดใส", "สีอุ่น ทำให้ต้นไม้เขียวและสว่างขึ้น"],
-    [0, "กลางๆ", "สีเทาและสีทราย ต้นไม้ทรงตัว"],
-    [-1, "ด้านหนักใจ", "สีฟ้าและม่วง ต้นไม้จะซีดลง เพื่อนช่วยรดน้ำได้"]
-  ];
-  var DECOS = ["🔴", "🟡", "🔔", "🍬", "🎀", "⭐", "❄️", "🎁"];
-  var MAX_DECOS = 3;
-  var moodMap = {};
-  MOODS.forEach(function (m) { moodMap[m[0]] = m; });
-  function moodOf(key) { return typeof key === "string" && Object.prototype.hasOwnProperty.call(moodMap, key) ? moodMap[key] : null; }
-  var DRAFT_KEY = "letter-draft-2026-v5";
-  var SVG_NS = "http://www.w3.org/2000/svg";
-  var $ = function (id) { return document.getElementById(id); };
-
-  var db = null, user = null, uid = null;
-  var mine = null;         // จดหมายส่วนตัวของฉัน
-  var shared = false;      // ฉันแชร์ให้ทีมแล้ว
-  var unlocked = false;    // ฉันเปิดอ่านเองในรอบนี้
-  var rewriting = false, ready = false, careBusy = false, forgotArmed = false;
-  var sealedIds = [], sealedMood = {}, wallDocs = [], care = {}, cardEls = {}, arriveId = null;
-
-  function isOpenDay() { return Date.now() >= OPEN_AT; }
-  function today() { return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); }
-  function setStatus(el, text, err) { el.textContent = text; el.classList.toggle("err", !!err); }
-
-  function loadDraft() {
-    try {
-      var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}");
-      QUESTIONS.forEach(function (q) { if (typeof d[q[0]] === "string") $(q[0]).value = d[q[0]]; });
-    } catch (e) {}
-  }
-  var draftTimer = null;
-  function saveDraft() {
-    clearTimeout(draftTimer);
-    draftTimer = setTimeout(function () {
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(readForm())); } catch (e) {}
-    }, 600);
-  }
-  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
-  function readForm() {
-    var a = {};
-    QUESTIONS.forEach(function (q) { a[q[0]] = $(q[0]).value.trim(); });
-    return a;
-  }
-  function readMood() {
-    var c = document.querySelector('input[name="mood"]:checked');
-    return c ? c.value : "";
-  }
-
-  function buildMoods() {
-    var root = $("moods");
-    root.style.display = "flex"; root.style.flexDirection = "column"; root.style.gap = "12px";
-    GROUPS.forEach(function (g) {
-      var wrap = document.createElement("div"); wrap.className = "moodgroup";
-      var cap = document.createElement("p");
-      var b = document.createElement("b"); b.textContent = g[1];
-      cap.appendChild(b); cap.appendChild(document.createTextNode(" " + g[2]));
-      var row = document.createElement("div"); row.className = "moods";
-      MOODS.filter(function (m) { return m[4] === g[0]; }).forEach(function (m) {
-        var label = document.createElement("label"); label.className = "mood";
-        var input = document.createElement("input");
-        input.type = "radio"; input.name = "mood"; input.value = m[0]; input.id = "mood-" + m[0];
-        var span = document.createElement("span");
-        var dot = document.createElement("i"); dot.style.setProperty("--c", m[3]); dot.textContent = m[1]; dot.setAttribute("aria-hidden", "true");
-        span.appendChild(dot); span.appendChild(document.createTextNode(m[2]));
-        label.appendChild(input); label.appendChild(span); row.appendChild(label);
-      });
-      wrap.appendChild(cap); wrap.appendChild(row); root.appendChild(wrap);
-    });
-  }
-  function buildCare() {
-    var pick = $("decoPick");
-    DECOS.forEach(function (e, i) {
-      var b = document.createElement("button");
-      b.type = "button"; b.textContent = e; b.disabled = true;
-      b.setAttribute("aria-label", "แขวนของประดับ " + e);
-      b.addEventListener("click", function () { addDeco(i); });
-      pick.appendChild(b);
-    });
-    var rain = $("rain");
-    for (var k = 0; k < 10; k++) {
-      var d = document.createElement("i");
-      d.style.left = (22 + k * 6.2) + "%"; d.style.setProperty("--d", ((k * 7) % 10) * 0.04 + "s");
-      rain.appendChild(d);
-    }
-  }
-
-  var nameCache = {};
-  function names(ids) {
-    if (!user || !ids.length) return Promise.resolve({});
-    return user.profiles(ids).then(function (ps) {
-      ids.forEach(function (id) { nameCache[id] = (ps && ps[id] && ps[id].name) || ""; });
-      return nameCache;
-    }).catch(function () { return nameCache; });
-  }
-  function nameOf(id) { return nameCache[id] || "เพื่อนร่วมทีม"; }
-
-  function letterCard(id, body, isMine, showMood) {
-    var ans = (body && body.answers) || {};
-    var art = document.createElement("article");
-    art.className = "sheet letter" + (isMine ? " mine" : "");
-    var stripe = document.createElement("div"); stripe.className = "stripe";
-    var pad = document.createElement("div"); pad.className = "pad";
-    var h = document.createElement("h3");
-    h.textContent = "จาก " + nameOf(id) + (isMine ? " (คุณ)" : "") + " ถึงตัวเอง";
-    pad.appendChild(h);
-    var wm = showMood ? moodOf(body && body.mood) : null;
-    if (wm) {
-      var ml = document.createElement("p"); ml.className = "moodline";
-      var wd = document.createElement("i"); wd.style.setProperty("--c", wm[3]); wd.textContent = wm[1]; wd.setAttribute("aria-hidden", "true");
-      ml.appendChild(wd); ml.appendChild(document.createTextNode("ตอนเขียนรู้สึก" + wm[2]));
-      pad.appendChild(ml);
-    }
-    QUESTIONS.forEach(function (q) {
-      var text = typeof ans[q[0]] === "string" ? ans[q[0]] : "";
-      if (!text) return;
-      var qa = document.createElement("div"); qa.className = "qa";
-      var pq = document.createElement("p"); pq.className = "q"; pq.textContent = q[1];
-      var pa = document.createElement("p"); pa.className = "a"; pa.textContent = text;
-      qa.appendChild(pq); qa.appendChild(pa); pad.appendChild(qa);
-    });
-    art.appendChild(stripe); art.appendChild(pad);
-    return art;
-  }
-
-  function render() {
-    var openDay = isOpenDay();
-    $("write").hidden = !(!openDay && (!mine || rewriting));
-    $("sealed").hidden = !(!openDay && mine && !rewriting);
-    $("openday").hidden = !openDay;
-    $("cancelRewrite").hidden = !rewriting;
-    $("seal").disabled = !ready || !db || !uid;
-    if (!openDay) {
-      $("days").textContent = String(Math.max(1, Math.ceil((OPEN_AT - Date.now()) / 86400000)));
-    } else {
-      var locked = !!mine && !unlocked && !shared, needKey = locked && hasKey();
-      $("open").hidden = !locked;
-      $("keyRow").hidden = !needKey; $("forgot").hidden = !needKey;
-      $("forgot").textContent = forgotArmed ? "เปิดด้วยบัญชีของฉันแทน" : "ลืมรหัส";
-      $("share").hidden = !(mine && unlocked && !shared);
-      $("unshare").hidden = !shared;
-      $("opendayText").textContent = !ready ? "กำลังโหลดจดหมาย…"
-        : !mine ? "คุณไม่ได้เขียนจดหมายไว้ในรอบนี้ ถ้ามีเพื่อนแชร์จดหมาย จะอ่านได้ด้านล่าง"
-        : shared ? "คุณแชร์จดหมายให้ทีมแล้ว อ่านได้ด้านล่าง และเลิกแชร์ได้ทุกเมื่อ"
-        : unlocked ? "จดหมายของคุณอยู่ด้านล่าง ตอนนี้มีแค่คุณที่เห็น จะอ่านให้เพื่อนฟังเอง หรือกดแชร์ให้ทีมอ่านบนหน้านี้ก็ได้"
-        : "มีแค่คุณที่มีกุญแจ จะเปิดหรือไม่เปิดก็ได้ ถ้าเปิด จะมีแค่คุณที่เห็นจนกว่าคุณจะเลือกแชร์ หน้านี้จะไม่บอกว่าซองไหนบนต้นไม้เป็นของคุณ";
-    }
-    renderMine(); renderSealed(); renderCare(); renderWall();
-  }
-
-  function hasKey() { return !!mine && typeof mine.key === "string" && mine.key.length > 0; }
-  function validId(v) { return typeof v === "string" && /^[A-Za-z0-9_-]{1,100}$/.test(v); }
-  function renderMine() {
-    var sec = $("myLetter");
-    var show = isOpenDay() && mine && unlocked && !shared;
-    sec.hidden = !show; sec.textContent = "";
-    if (show) sec.appendChild(letterCard(uid, mine, true, true));
-  }
-
-  function slots(n) {
-    var rows = 3;
-    while (rows * (rows + 1) / 2 < n) rows++;
-    var pts = [];
-    for (var r = 0; r < rows; r++) {
-      var y = 130 + r * (270 / (rows - 1));
-      var hw = (y - 30) / 400 * 160 * 0.72;
-      for (var k = 0; k <= r; k++) {
-        var dx = r === 0 ? 0 : -hw + 2 * hw * k / r;
-        pts.push({ x: (200 + dx) / 4, y: y / 5 });
-      }
-    }
-    return { rows: rows, pts: pts };
-  }
-
-  function renderSealed() {
-    var openDay = isOpenDay(), n = sealedIds.length;
-    $("treeText").textContent = n
-      ? "แขวนแล้ว " + n + " ฉบับ ซองไม่มีชื่อ สีคือความรู้สึกของคนเขียน เนื้อจดหมายไม่มีใครเห็น"
-      : (openDay ? "รอบนี้ไม่มีจดหมายบนต้นไม้" : "ยังไม่มีจดหมายบนต้นไม้ ปิดผนึกแล้วจดหมายของคุณจะเป็นฉบับแรก");
-    var box = $("orns"), lay = slots(n);
-    box.textContent = "";
-    var width = Math.min(13, 62 / lay.rows) + "%";
-    sealedIds.forEach(function (id, idx) {
-      var el = document.createElement("div");
-      el.className = "orn" + (id === arriveId ? " arrive" : "");
-      el.style.left = lay.pts[idx].x + "%"; el.style.top = lay.pts[idx].y + "%"; el.style.width = width;
-      var label = "ซองจดหมาย";
-      var hang = document.createElement("span"); hang.className = "hang";
-      var svg = document.createElementNS(SVG_NS, "svg"); svg.setAttribute("viewBox", "0 0 40 36"); svg.setAttribute("aria-hidden", "true");
-      var use = document.createElementNS(SVG_NS, "use"); use.setAttribute("href", "#env");
-      svg.appendChild(use);
-      var md = moodOf(sealedMood[id]);
-      if (md) {
-        el.style.setProperty("--env", md[3]); el.style.setProperty("--seal", "transparent");
-        var face = document.createElementNS(SVG_NS, "text");
-        face.setAttribute("x", "20"); face.setAttribute("y", "27"); face.textContent = md[1];
-        svg.appendChild(face);
-        label += " รู้สึก" + md[2];
-      }
-      el.title = label; el.setAttribute("role", "img"); el.setAttribute("aria-label", label);
-      hang.appendChild(svg); el.appendChild(hang);
-      box.appendChild(el);
-    });
-    arriveId = null;
-  }
-
-  // ของดูแลต้นไม้ที่แต่ละคนเก็บไว้: { water: จำนวนครั้ง, day: วันที่รดล่าสุด, decos: [{e, x, y}] }
-  function cleanDecos(arr) {
-    if (!Array.isArray(arr)) return [];
-    return arr.filter(function (d) {
-      return d && Number.isInteger(d.e) && d.e >= 0 && d.e < DECOS.length &&
-        typeof d.x === "number" && d.x >= 0 && d.x <= 100 && typeof d.y === "number" && d.y >= 0 && d.y <= 100;
-    }).slice(0, MAX_DECOS).map(function (d) { return { e: d.e, x: d.x, y: d.y }; });
-  }
-  function waterOf(c) { var w = c && Number(c.water); return Number.isFinite(w) ? Math.max(0, Math.min(60, Math.floor(w))) : 0; }
-  function treeState() {
-    var sum = 0, n = 0, water = 0;
-    sealedIds.forEach(function (id) { var m = moodOf(sealedMood[id]); if (m) { sum += m[4]; n++; } });
-    Object.keys(care).forEach(function (id) { water += waterOf(care[id]); });
-    var base = n ? sum / n : 0.3;
-    var v = base + Math.min(1.2, water * 0.5 / Math.max(3, n));
-    return { v: v, water: water, state: v < -0.4 ? "wilted" : v < 0 ? "pale" : v < 0.6 ? "green" : "lush" };
-  }
-  var STATE_TEXT = {
-    wilted: "ต้นไม้กำลังเหี่ยว หลายคนในทีมกำลังหนักใจ ช่วยกันรดน้ำให้หน่อย",
-    pale: "ต้นไม้เริ่มซีด รดน้ำอีกนิดจะกลับมาเขียว",
-    green: "ต้นไม้เขียวดี",
-    lush: "ต้นไม้สดใสจนไฟติดแล้ว"
-  };
-  function renderCare() {
-    var t = treeState(), my = (uid && care[uid]) || {};
-    $("tree").dataset.state = t.state; $("treeState").dataset.state = t.state;
-    $("treeStateText").textContent = STATE_TEXT[t.state];
-    var layer = $("decos"); layer.textContent = "";
-    Object.keys(care).forEach(function (id) {
-      cleanDecos(care[id].decos).forEach(function (d) {
-        var s = document.createElement("span"); s.className = "deco";
-        s.style.left = d.x + "%"; s.style.top = d.y + "%"; s.textContent = DECOS[d.e];
-        layer.appendChild(s);
-      });
-    });
-    var can = !!db && !!uid && ready && !careBusy;
-    var wateredToday = my.day === today();
-    $("water").disabled = !can || wateredToday;
-    $("waterText").textContent = (wateredToday ? "วันนี้คุณรดน้ำแล้ว พรุ่งนี้มารดได้อีก" : "รดได้คนละครั้งต่อวัน ยิ่งช่วยกันรด ต้นไม้ยิ่งเขียว") +
-      (t.water ? " ทั้งทีมรดไปแล้ว " + t.water + " ครั้ง" : "");
-    var mineDecos = cleanDecos(my.decos), left = MAX_DECOS - mineDecos.length;
-    $("decoText").textContent = left > 0 ? "แขวนของประดับได้อีก " + left + " ชิ้น กดเลือกชิ้นที่ชอบ" : "คุณแขวนครบ 3 ชิ้นแล้ว";
-    Array.prototype.forEach.call($("decoPick").children, function (b) { b.disabled = !can || left <= 0; });
-    $("decoClear").hidden = mineDecos.length === 0;
-    $("decoClear").disabled = !can;
-  }
-  function saveCare(next, after) {
-    if (!db || !uid || careBusy) return;
-    careBusy = true; renderCare(); setStatus($("careStatus"), "");
-    db.doc("care/" + uid).set(next).then(function () {
-      care[uid] = next; careBusy = false; renderCare(); if (after) after();
-    }).catch(function (e) {
-      careBusy = false; renderCare(); setStatus($("careStatus"), writeError(e), true);
-    });
-  }
-  function myCare() { var my = (uid && care[uid]) || {}; return { water: waterOf(my), day: typeof my.day === "string" ? my.day : "", decos: cleanDecos(my.decos) }; }
-  function addDeco(i) {
-    var c = myCare();
-    if (c.decos.length >= MAX_DECOS) return;
-    var y = 120 + Math.random() * 290, hw = (y - 30) / 400 * 160 * 0.8;
-    var x = 200 + (Math.random() * 2 - 1) * hw;
-    c.decos.push({ e: i, x: Math.round(x / 4 * 10) / 10, y: Math.round(y / 5 * 10) / 10 });
-    saveCare(c);
-  }
-
-  function renderWall() {
-    var box = $("letters");
-    $("wall").hidden = !isOpenDay() || wallDocs.length === 0;
-    box.textContent = ""; cardEls = {};
-    var docs = wallDocs.slice().sort(function (a, b) { return (a.id === uid ? -1 : 0) - (b.id === uid ? -1 : 0); });
-    docs.forEach(function (d) {
-      var art = letterCard(d.id, d.data() || {}, d.id === uid, false);
-      box.appendChild(art); cardEls[d.id] = art;
-    });
-  }
-
-  function playSeal(done) {
-    var fx = $("sealfx"), reduce = false;
-    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-    if (reduce) { done(); return; }
-    var md = moodOf(mine && mine.mood);
-    if (md) fx.style.setProperty("--env", md[3]); else fx.style.removeProperty("--env");
-    fx.hidden = false;
-    setTimeout(function () { fx.hidden = true; done(); }, 2900);
-  }
-  function hangMine() {
-    if (mine && validId(mine.treeId)) {
-      if (sealedIds.indexOf(mine.treeId) < 0) { sealedIds.push(mine.treeId); sealedIds.sort(); }
-      sealedMood[mine.treeId] = mine.mood || "";
-      arriveId = mine.treeId;
-    }
-    renderSealed(); renderCare();
-    $("treeBox").scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
-  function writeError(e) {
-    if (e && e.code === "invalid_argument") return "บันทึกไม่ได้ เพราะสิทธิ์ของคุณเป็นแบบดูอย่างเดียว ขอให้เจ้าของหน้านี้ปรับสิทธิ์เป็น Contributor แล้วลองอีกครั้ง";
-    if (e && e.code === "quota_exceeded") return "ที่เก็บข้อมูลเต็ม แจ้งเจ้าของหน้านี้ให้ตรวจสอบ";
-    return "บันทึกไม่สำเร็จ ตรวจการเชื่อมต่อแล้วกดอีกครั้ง";
-  }
-
-  $("write").addEventListener("input", saveDraft);
-  $("write").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var st = $("writeStatus");
-    if (!db || !uid) return;
-    var answers = readForm();
-    if (!QUESTIONS.some(function (q) { return answers[q[0]]; })) { setStatus(st, "เขียนอย่างน้อยหนึ่งข้อก่อนปิดผนึก", true); return; }
-    var key = $("key").value.trim();
-    if (!/^[0-9]{4}$/.test(key)) { setStatus(st, "ตั้งรหัสกุญแจเป็นตัวเลข 4 หลักก่อนปิดผนึก", true); $("key").focus(); return; }
-    var treeId = mine && validId(mine.treeId) ? mine.treeId : db.collection("tree").doc().id;
-    var body = { answers: answers, mood: readMood(), key: key, treeId: treeId, sealedAt: Date.now() };
-    $("seal").disabled = true;
-    setStatus(st, "กำลังปิดผนึก…");
-    db.doc("data/users/" + uid + "/letter").set(body)
-      .then(function () { return db.doc("tree/" + treeId).set({ mood: body.mood }); })
-      .then(function () {
-        mine = body; rewriting = false; clearDraft();
-        QUESTIONS.forEach(function (q) { $(q[0]).value = ""; });
-        var picked = document.querySelector('input[name="mood"]:checked'); if (picked) picked.checked = false;
-        $("key").value = "";
-        setStatus(st, ""); render(); playSeal(hangMine);
-      })
-      .catch(function (e) { setStatus(st, writeError(e), true); $("seal").disabled = false; });
-  });
-  $("rewrite").addEventListener("click", function () {
-    rewriting = true; setStatus($("writeStatus"), "ฉบับเดิมยังอยู่จนกว่าคุณจะปิดผนึกฉบับใหม่"); render(); $("q1").focus();
-  });
-  $("cancelRewrite").addEventListener("click", function () { rewriting = false; render(); });
-
-  $("open").addEventListener("click", function () {
-    if (!mine) return;
-    if (hasKey() && $("keyTry").value.trim() !== mine.key) {
-      setStatus($("openStatus"), "รหัสไม่ตรง ลองอีกครั้ง", true); $("keyTry").focus(); return;
-    }
-    openMine();
-  });
-  function openMine() {
-    $("keyTry").value = ""; forgotArmed = false; setStatus($("openStatus"), "");
-    unlocked = true; render();
-    $("myLetter").scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-  $("forgot").addEventListener("click", function () {
-    if (!mine) return;
-    if (!forgotArmed) {
-      forgotArmed = true; render();
-      setStatus($("openStatus"), "จดหมายผูกกับบัญชี Claude ของคุณอยู่แล้ว กดอีกครั้งเพื่อเปิดโดยไม่ใช้รหัส");
-      return;
-    }
-    openMine();
-  });
-  $("share").addEventListener("click", function () {
-    if (!db || !uid || !mine) return;
-    var st = $("openStatus");
-    $("share").disabled = true; setStatus(st, "กำลังแชร์…");
-    db.doc("letters/" + uid).set({ answers: mine.answers, sealedAt: mine.sealedAt, openedAt: Date.now() })
-      .then(function () { shared = true; $("share").disabled = false; setStatus(st, ""); render(); })
-      .catch(function (e) { setStatus(st, writeError(e), true); $("share").disabled = false; });
-  });
-  $("unshare").addEventListener("click", function () {
-    if (!db || !uid) return;
-    var st = $("openStatus");
-    $("unshare").disabled = true; setStatus(st, "กำลังเลิกแชร์…");
-    db.doc("letters/" + uid).delete()
-      .then(function () { shared = false; unlocked = true; $("unshare").disabled = false; setStatus(st, ""); render(); })
-      .catch(function (e) { setStatus(st, writeError(e), true); $("unshare").disabled = false; });
-  });
-
-  $("water").addEventListener("click", function () {
-    var c = myCare();
-    if (c.day === today()) return;
-    c.water += 1; c.day = today();
-    saveCare(c, function () {
-      var tree = $("tree");
-      tree.classList.remove("raining"); void tree.offsetWidth; tree.classList.add("raining");
-      setTimeout(function () { tree.classList.remove("raining"); }, 1800);
-    });
-  });
-  $("decoClear").addEventListener("click", function () { var c = myCare(); c.decos = []; saveCare(c); });
-
-  function subscribe() {
-    db.collection("tree").limit(500).onSnapshot(function (snap) {
-      sealedIds = snap.docs.map(function (d) { return d.id; }).sort();
-      sealedMood = {};
-      snap.docs.forEach(function (d) { sealedMood[d.id] = (d.data() || {}).mood; });
-      renderSealed(); renderCare();
-    }, function () {});
-    db.collection("letters").limit(500).onSnapshot(function (snap) {
-      wallDocs = snap.docs;
-      shared = !!uid && wallDocs.some(function (d) { return d.id === uid; });
-      names(wallDocs.map(function (d) { return d.id; })).then(render);
-    }, function () {});
-    db.collection("care").limit(500).onSnapshot(function (snap) {
-      var next = {};
-      snap.docs.forEach(function (d) { next[d.id] = d.data() || {}; });
-      care = next; renderCare();
-    }, function () {});
-  }
-
-  function init() {
-    var st = $("writeStatus");
-    if (!(window.claude && window.claude.use)) {
-      setStatus(st, "หน้านี้บันทึกจดหมายได้เมื่อเปิดผ่านลิงก์ของ Claude และเข้าสู่ระบบแล้ว", true); render(); return;
-    }
-    var timer = setTimeout(function () {
-      if (!ready) setStatus(st, "ยังเชื่อมต่อที่เก็บจดหมายไม่ได้ เขียนต่อได้ ระบบจะลองเชื่อมต่อให้เอง");
-    }, 10000);
-    Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
-      db = r[0]; user = r[1];
-      return user ? user.id() : null;
-    }).then(function (id) {
-      uid = id;
-      if (!db || !uid) {
-        clearTimeout(timer);
-        setStatus(st, "ต้องเข้าสู่ระบบ Claude ก่อนจึงจะปิดผนึกจดหมายได้", true);
-        render(); return;
-      }
-      subscribe();
-      return db.doc("data/users/" + uid + "/letter").get().then(function (snap) {
-        clearTimeout(timer);
-        mine = snap.exists ? snap.data() : null;
-        ready = true; setStatus(st, ""); render();
-      });
-    }).catch(function () {
-      clearTimeout(timer);
-      setStatus(st, "โหลดจดหมายไม่สำเร็จ ปิดแล้วเปิดหน้านี้ใหม่อีกครั้ง", true);
-    });
-  }
-
-  buildMoods(); buildCare(); loadDraft();
-  render();
-  init();
-  setInterval(function () { if (!document.hidden) render(); }, 60000);
-})();
-</script>
+<script src="game.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
