@@ -53,7 +53,7 @@ The main session acts as the lead. It splits the work, hands pieces to agents, a
 
 1. **Plan.** List the pieces of work and which file each one touches. Two pieces that touch the same file are done one after the other, not in parallel.
 2. **Check the ground.** Run `structure-checker` before a round of several pieces, and fix what it reports first.
-3. **Build.** One branch per piece, named `feature/...`, `fix/...`, `refactor/...` or `docs/...`. Give the piece to a `builder`, in its own worktree when pieces run in parallel. The lead may build a piece itself when it already holds the context; it still uses a branch.
+3. **Build.** One branch per piece, named `feature/...`, `fix/...`, `refactor/...` or `docs/...`. Give the piece to a `builder`, in its own worktree when pieces run in parallel. The lead may build a piece itself when it already holds the context; it still uses a branch, and it reads `.claude/agents/builder.md` first and follows it, because only a spawned `builder` is given that file automatically.
 4. **Test.** `npm test` must pass on the branch. Changed behaviour needs a check that would have failed before the change.
 5. **Review.** A `reviewer` that did not write the code reviews the branch. Give it the branch and what the change claims to do, not an opinion on whether it is correct.
 6. **Fix and re-review.** On FAIL, fix on the same branch and review again. On PASS, fix any "risk" finding that touches privacy or stored data before merging; other findings can be listed as follow-ups.
