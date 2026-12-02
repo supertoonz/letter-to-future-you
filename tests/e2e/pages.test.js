@@ -24,6 +24,13 @@
     ok("changing page from far down starts the new page at its top", window.scrollY < 3000 && top >= 0 && top < window.innerHeight, "scrollY " + Math.round(window.scrollY) + " top " + Math.round(top));
     ok("focus moves to the new page", document.activeElement === $("page-tree"));
     document.body.style.minHeight = ""; window.scrollTo(0, 0);
+    // on a 320px phone the content is 288px wide: every tab must still be fully on screen
+    $("main").style.maxWidth = "288px"; await wait(60);
+    var bar = $("tabs").getBoundingClientRect();
+    var tabsIn = Array.prototype.filter.call($("tabs").querySelectorAll("a"), function (a) { return !a.hidden; });
+    ok("all tabs fit on a narrow phone", $("tabs").scrollWidth <= $("tabs").clientWidth + 1 && tabsIn.every(function (a) { var r = a.getBoundingClientRect(); return r.width > 30 && r.left >= bar.left - 1 && r.right <= bar.right + 1; }), tabsIn.length + " tabs, bar " + Math.round(bar.width) + "px");
+    ok("tab labels are not cut off on a narrow phone", tabsIn.every(function (a) { var t = a.lastElementChild; return t.scrollWidth <= t.clientWidth + 1; }));
+    $("main").style.maxWidth = "";
     ok("status bar and tabs stay visible on every page", !$("topBox").closest(".page") && !$("tabs").closest(".page"));
     location.hash = "#/host"; await wait(60);
     if (editor) ok("editor can open the host page", shown() === "host" && !$("hostBox").hidden, shown());

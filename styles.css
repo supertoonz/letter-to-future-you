@@ -185,13 +185,18 @@ button.orn:hover .hang { transform: rotate(-4deg); }
 
 /* เกม: แถบสถานะ ภารกิจ แคปซูล ฟีด */
 .tabs {
-  position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; /* แถวเดียวเสมอ จอแคบเลื่อนซ้ายขวาได้ */
+  position: sticky; top: 0; z-index: 5; display: flex; gap: 4px;
   background: var(--paper); padding: 8px 0; margin: -8px 0;
 }
+/* แต่ละเมนูเป็นไอคอนอยู่เหนือชื่อ และแบ่งความกว้างเท่ากัน จึงอยู่ครบในแถวเดียวแม้จอกว้าง 320px */
 .tabs a {
-  flex: 1 0 auto; text-align: center; white-space: nowrap; text-decoration: none; color: var(--ink); font-weight: 500;
-  padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sheet);
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  text-decoration: none; color: var(--ink); font-weight: 500; font-size: .8rem; line-height: 1.3;
+  padding: 6px 2px; border: 1px solid var(--line); border-radius: 12px; background: var(--sheet);
 }
+.tabs a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs a span:first-child { font-size: 1.15rem; }
+.tabs a[hidden] { display: none; }
 .tabs a[aria-current="page"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); font-weight: 600; }
 .tabs a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .page:focus { outline: none; }

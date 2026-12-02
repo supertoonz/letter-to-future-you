@@ -4,6 +4,9 @@
   var S = L.S, validId = L.validId, $ = L.$, setStatus = L.setStatus, letterPath = L.letterPath,
     goalPath = L.goalPath, names = L.names, subscribe = L.subscribe;
 
+  var SLOW_NOTICE_MS = 10000; // รอการเชื่อมต่อนานเท่านี้แล้วยังไม่ได้ ให้แจ้งและแสดงหน้า
+  var CONFIG_WAIT_MS = 3000;  // จดหมายโหลดแล้ว รอการตั้งค่าวันเปิดอีกเท่านี้ก่อนเลือกหน้าจากค่าเริ่มต้น
+
   function changed() { L.settlePage(); L.ensureClue(); L.markCapsuleOpen(); L.maybePublishWish(); render(); }
 
   function render() {
@@ -22,7 +25,7 @@
       if (S.ready) return;
       setStatus(st, "ยังเชื่อมต่อที่เก็บจดหมายไม่ได้ เขียนต่อได้ ระบบจะลองเชื่อมต่อให้เอง");
       L.settlePage(true); render();
-    }, 10000);
+    }, SLOW_NOTICE_MS);
     Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
       S.db = r[0]; S.user = r[1];
       return S.user ? Promise.all([S.user.id(), S.user.canEdit()]) : [null, false];
@@ -40,7 +43,7 @@
         S.goal = snaps[1] && snaps[1].exists ? Object.assign({}, snaps[1].data()) : null;
         S.ready = true; setStatus(st, "");
         // ปกติหน้าแรกถูกเลือกเมื่อการตั้งค่าวันเปิดมาถึง ถ้ารอแล้วไม่มา ให้เลือกจากค่าที่มี จอจะได้ไม่ว่าง
-        setTimeout(function () { if (!S.page) { L.settlePage(true); render(); } }, 3000);
+        setTimeout(function () { if (!S.page) { L.settlePage(true); render(); } }, CONFIG_WAIT_MS);
         if (S.goal && validId(S.goal.buddy)) names([S.goal.buddy]).then(render);
         changed();
       });
