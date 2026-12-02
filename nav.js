@@ -31,7 +31,7 @@
   // หน้าที่ควรแสดงตอนนี้ คืน null ระหว่างที่ยังโหลดอยู่และที่อยู่เว็บไม่ได้ระบุหน้า (ตอนนั้นแสดงแค่แถบสถานะ)
   function currentPage() {
     var page = pageFromHash() || S.page;
-    if (page === "host" && !canSeeHost()) page = S.page || (pageFromHash() ? defaultPage() : null);
+    if (page === "host" && !canSeeHost()) page = S.page; // ยังไม่ได้เลือกหน้าเริ่มต้นก็ยังไม่แสดงหน้าใด
     return page;
   }
 

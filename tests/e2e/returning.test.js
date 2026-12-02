@@ -31,7 +31,6 @@
     // capsule stays open when Light drops
     $("decoClear").click(); await wait(120);
     ok("tree dropped below level 5", $("tree").dataset.level === "4", $("tree").dataset.level);
-    ok("page did not change by itself while the player worked", !document.getElementById("page-letter").hidden && location.hash === "");
     ok("capsule stays open after Light drops", $("capsule").dataset.open === "1" && !$("teamLetter").hidden);
     finish();
   })().catch(function (e) { finish("\nCRASH " + (e && e.stack || e)); });

@@ -5,7 +5,8 @@
   var base = Date.parse(Q.get("now") || "2026-12-10T12:00:00+07:00"), realNow = Date.now.bind(Date), t0 = realNow();
   Date.now = function () { return base + (realNow() - t0); };
   var slow = Q.get("slow") || ""; // name of a collection whose updates arrive late, to test load order
-  function later(c, fn) { setTimeout(fn, c === slow ? 400 : 0); }
+  var drop = Q.get("drop") || ""; // name of a collection whose updates never arrive
+  function later(c, fn) { if (c === drop) return; setTimeout(fn, c === slow ? 400 : 0); }
   var store = window.__store = {}, subs = [], seq = 0;
   // ?keep=1 (used by the local preview) keeps the data across reloads in this browser tab
   var KEEP = Q.get("keep") === "1", restored = false;
@@ -37,13 +38,13 @@
   var db = { doc: doc, collection: col };
   var people = { u_a: "Anong", u_b: "Boon", u_c: "Chai" };
   var user = {
-    id: function () { return Promise.resolve(Q.get("signedout") ? null : ME); }, // ?signedout=1 plays a visitor with no account
+    id: function () { return Promise.resolve(Q.get("signedout") === "1" ? null : ME); }, // ?signedout=1 plays a visitor with no account
     canEdit: function () { return Promise.resolve(ME === "u_a"); },
     profiles: function (ids) { var o = {}; ids.forEach(function (i) { o[i] = { id: i, name: people[i] || "" }; }); return Promise.resolve(o); },
     search: function (q) { return Promise.resolve(Object.keys(people).filter(function (i) { return people[i].toLowerCase().indexOf(q.toLowerCase()) >= 0; }).map(function (i) { return { id: i, name: people[i] }; })); }
   };
   // ?stall=1 plays a connection that never answers, to test the loading state
-  window.claude = { use: function (n) { return Q.get("stall") ? new Promise(function () {}) : Promise.resolve(n === "db" ? db : n === "user" ? user : null); } };
+  window.claude = { use: function (n) { return Q.get("stall") === "1" ? new Promise(function () {}) : Promise.resolve(n === "db" ? db : n === "user" ? user : null); } };
   if (KEEP) try { var saved = JSON.parse(sessionStorage.getItem("ltf-preview") || "null"); if (saved) { Object.assign(store, saved); restored = true; } } catch (e) {}
   if (restored) return;
   // other players already in the game

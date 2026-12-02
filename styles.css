@@ -185,11 +185,11 @@ button.orn:hover .hang { transform: rotate(-4deg); }
 
 /* เกม: แถบสถานะ ภารกิจ แคปซูล ฟีด */
 .tabs {
-  position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; /* แถวเดียวเสมอ จอแคบเลื่อนซ้ายขวาได้ */
   background: var(--paper); padding: 8px 0; margin: -8px 0;
 }
 .tabs a {
-  flex: 1 1 auto; text-align: center; white-space: nowrap; text-decoration: none; color: var(--ink); font-weight: 500;
+  flex: 1 0 auto; text-align: center; white-space: nowrap; text-decoration: none; color: var(--ink); font-weight: 500;
   padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sheet);
 }
 .tabs a[aria-current="page"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); font-weight: 600; }

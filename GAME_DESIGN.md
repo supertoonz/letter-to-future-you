@@ -96,7 +96,7 @@ Two things stay on screen on every page: the status bar (tree level, Light bar, 
 | Sealed, before open day | Tree |
 | Open day and after | Letter |
 
-The first page is chosen once, when loading finishes. After that the page changes only when the player picks a tab, with one exception: sealing a letter moves the player to the Tree page so they see their envelope arrive. If loading fails or takes more than 10 seconds, the Letter page is shown with a message in the status bar.
+The first page is chosen once, when loading finishes. After that the page changes only when the player picks a tab, with one exception: sealing a letter moves the player to the Tree page so they see their envelope arrive. If loading fails or takes more than 10 seconds, the Letter page is shown with a message in the status bar. If the letter loads but the open date does not arrive within 3 seconds, the first page is chosen from the default open date so the screen is never left empty.
 
 Messages about connecting and signing in appear in the status bar, so they are visible from every page. The player's clue card appears both on the Quests page and beside the code entry on the Tree page.
 

@@ -39,6 +39,8 @@
         S.mine = snaps[0].exists ? Object.assign({}, snaps[0].data()) : null; // data() ถูก freeze จึงต้องคัดลอกก่อนแก้
         S.goal = snaps[1] && snaps[1].exists ? Object.assign({}, snaps[1].data()) : null;
         S.ready = true; setStatus(st, "");
+        // ปกติหน้าแรกถูกเลือกเมื่อการตั้งค่าวันเปิดมาถึง ถ้ารอแล้วไม่มา ให้เลือกจากค่าที่มี จอจะได้ไม่ว่าง
+        setTimeout(function () { if (!S.page) { L.settlePage(true); render(); } }, 3000);
         if (S.goal && validId(S.goal.buddy)) names([S.goal.buddy]).then(render);
         changed();
       });

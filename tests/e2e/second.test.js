@@ -10,6 +10,12 @@
     ok("non-editor: no host tab", $("tabHost").hidden);
     ok("unheld clues shown when host reveals", !$("pubCluesBox").hidden && $("pubClues").children.length === 1, $("pubClues").textContent);
     ok("guess box visible", !$("codeRow").hidden);
-    document.body.insertAdjacentHTML("beforeend", "<pre id='testout'></pre>"); $("testout").textContent = "\n@@START\n" + out.join("\n") + "\n@@END\n";
+    // the host moves open day into the past while this player is on the tree page with no page in the address
+    window.claude.use("db").then(function (db) { return db.doc("config/round").set({ openAt: "2026-11-01T00:00:00+07:00", teamSize: 6, revealClues: true }); });
+    setTimeout(function () {
+      ok("open day arrived while the page was open", !$("openday").hidden && location.hash === "");
+      ok("the page did not change by itself", !$("page-tree").hidden && $("page-letter").hidden);
+      document.body.insertAdjacentHTML("beforeend", "<pre id='testout'></pre>"); $("testout").textContent = "\n@@START\n" + out.join("\n") + "\n@@END\n";
+    }, 400);
   }, 800);
 })();
