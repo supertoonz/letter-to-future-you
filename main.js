@@ -1,7 +1,7 @@
 // จุดเริ่มต้น: วาดทั้งหน้า เชื่อมต่อฐานข้อมูล และเริ่มทำงาน ต้องโหลดเป็นไฟล์สุดท้าย
 (function (L) {
   "use strict";
-  var S = L.S, validId = L.validId, $ = L.$, setStatus = L.setStatus, isOpenDay = L.isOpenDay, letterPath = L.letterPath,
+  var S = L.S, validId = L.validId, $ = L.$, setStatus = L.setStatus, letterPath = L.letterPath,
     goalPath = L.goalPath, names = L.names, subscribe = L.subscribe;
 
   function changed() { L.ensureClue(); L.markCapsuleOpen(); L.maybePublishWish(); render(); }
@@ -10,8 +10,7 @@
     L.fillDates();
     L.renderHud(); L.renderQuests(); L.renderLetterArea(); L.renderMine(); L.renderSealed(); L.renderCare();
     L.renderCapsule(); L.renderProgress(); L.renderFeed(); L.renderWall(); L.renderAfter(); L.renderHost();
-    // คนที่ปิดผนึกแล้วและยังไม่ถึงวันเปิด ให้ต้นไม้ขึ้นมาก่อนกล่องภารกิจ
-    $("treeBox").style.order = (S.mine && !S.rewriting && !isOpenDay()) ? "-1" : "";
+    L.renderNav();
   }
 
   function init() {

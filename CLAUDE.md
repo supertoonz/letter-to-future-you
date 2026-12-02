@@ -25,8 +25,9 @@ A year-end reflection page played as a co-operative team game. Static page publi
 
 These are the project's own rules. They are written as checks a reviewer can answer yes or no, not as general principles.
 
-- **One file per area of the game.** `game.js` (pure rules), `state.js` (shared state, constants, helpers, live data), `letter.js`, `tree.js`, `capsule.js`, `progress.js`, and `main.js` (render everything, start up). They are plain scripts loaded in that order by `index.html`.
+- **One file per area of the game.** `game.js` (pure rules), `state.js` (shared state, constants, helpers, live data), `letter.js`, `tree.js`, `capsule.js`, `progress.js`, `nav.js` (which page is showing), and `main.js` (render everything, start up). They are plain scripts loaded in that order by `index.html`.
 - **How files share things.** All mutable state lives in one object, `S`, defined in `state.js`. Each file is wrapped in `(function (L) { ... })(window.Letter)`. Constants and helpers from `state.js` are named once at the top of the file (`var $ = L.$`). A function from any other file is called as `L.name()`, and a file lists what it offers others at its end (`L.name = name`). Do not add other globals.
+- **Pages.** The markup is grouped into `<div class="page" id="page-NAME">` blocks and `nav.js` shows one at a time from the `#/NAME` address. Every element still exists in the document on every page, so code and tests can reach it; a new screen is a new page block plus a tab, not a new HTML file. Send the player to another page with `L.go("NAME")`.
 - **Three layers, kept apart.**
   - Rules: pure calculation, in `game.js`. No `document`, no `window.claude`, no database. Everything here has a unit test.
   - Render: functions named `render...`. They read state and write the page. They never write to the database and never change state.

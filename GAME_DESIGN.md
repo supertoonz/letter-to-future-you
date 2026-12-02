@@ -58,64 +58,44 @@ The host plays as a normal player too. The host cannot read anyone's letter.
 
 ## Page design
 
-The page is one column, at most 680px wide, and works on a phone. The tree is the main scene, and writing the letter is the first quest.
+The app is split into separate pages, shown one at a time. It is one column, at most 680px wide, and works on a phone.
+
+Two things stay on screen on every page: the status bar (tree level, Light bar, letters sealed, days to open day) and a row of tabs for moving between pages. The tabs stay at the top of the screen while scrolling. Each page has its own address (for example `#/tree`), so the browser's back button and a shared link both work.
 
 ```
 ┌──────────────────────────────────────────────┐
-│ HUD                                          │
+│ STATUS BAR (every page)                      │
 │ 🌲 Level 3 Green   ✨ 74 / 120 to Lush       │
 │ ▓▓▓▓▓▓▓▓▓▓▓░░░░░░░   ✉ 7 of 12   ⏳ 21 days  │
 ├──────────────────────────────────────────────┤
-│ TREE SCENE                                   │
-│              ★                               │
-│             /✉\        "You've got this"     │
-│            /🎀✉\                             │
-│           /✉ 🔔 ✉\     "Thanks Ploy for…"    │
-│          ────┃┃────                          │
-│         [ 🎁 TEAM CAPSULE ]                  │
-│   ✉ open    ✨ locked    🔢 locked            │
-│   Code: [ _ _ _ _ ]   2 guesses left        │
+│ [✉ Letter] [🌲 Tree] [🎯 Quests] [💬 Team]   │
 ├──────────────────────────────────────────────┤
-│ ACTION DOCK                                  │
-│ [💧 Water +1 ✨]  [🎀 Thank someone +2 ✨]    │
-├──────────────────────────────────────────────┤
-│ QUEST BOARD                                  │
-│ ✔ 1 Seal your letter               +10 ✨    │
-│ ▶ 2 Water the tree with a note      +1 ✨    │
-│ ○ 3 Thank a teammate                +2 ✨    │
-│ 🔒 4 Open your letter           22 Dec       │
-│ Side: water 5 times (2/5)          badge    │
-├──────────────────────────────────────────────┤
-│ MY PROGRESS (private)                        │
-│ Gardener · 17 ✨ · watered 5 times           │
-│ My clue: "The first digit is odd"            │
-│ 🏅 First seal  🏅 Green thumb  ◌ ◌ ◌        │
-├──────────────────────────────────────────────┤
-│ TEAM FEED                                    │
-│ Newest notes and thank-yous                  │
+│                                              │
+│           one page at a time                 │
+│                                              │
 └──────────────────────────────────────────────┘
 ```
 
-### Sections
+### Pages
 
-| Section | Contents |
-|---|---|
-| HUD | Tree level and name, Light bar to the next level, letters sealed out of team size, days to open day |
-| Tree scene | Tree, envelopes in mood colours, ornaments, level effects |
-| Team capsule | The capsule under the tree, its three locks, the code entry and your guesses left |
-| Action dock | The two repeatable actions with their Light reward on the button |
-| Quest board | Main quest line with the current quest highlighted, and side quests |
-| My progress | Title, personal Light, watering tally, badge shelf and clue card. Marked as visible only to you |
-| Team feed | Notes and thank-yous, newest first |
-
-### Page states
-
-| State | When | What changes |
+| Page | Address | Contents |
 |---|---|---|
-| New player | Before sealing | Quest 1 is expanded as the letter form; the action dock is visible but the page leads with "Seal your letter" |
-| Sealed | After sealing, before open day | Letter form collapses; the tree, capsule and action buttons move to the top |
-| Open day | From 22 Dec | Quest 4 unlocks with a key prompt; the wall of shared answers appears under the tree |
-| After | Following open day | Goal quest, mood summary and final team result |
+| Letter | `#/letter` | Write and seal; countdown once sealed; on open day, open with the key, tick answers to share, and set a goal for next year |
+| Tree | `#/tree` | The tree with envelopes and ornaments, the team capsule and its three locks, watering with a note, thank-you ornaments |
+| Quests | `#/quests` | Main quest line and side quests; private progress: title, Light, badges and clue card |
+| Team | `#/team` | Feed of notes and thank-yous; after open day, the team letter, the mood summary and the letters teammates shared |
+| Host | `#/host` | Team size, open date, starting the team code. The tab and page exist only for people who can edit the artifact |
+
+### Which page opens first
+
+| Situation | Opens on |
+|---|---|
+| The address names a page | That page |
+| Not yet sealed, before open day | Letter |
+| Sealed, before open day | Tree |
+| Open day and after | Letter |
+
+Sealing a letter moves the player to the Tree page so they see their envelope arrive.
 
 ### Feedback moments
 

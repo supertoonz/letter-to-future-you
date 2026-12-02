@@ -81,7 +81,7 @@
     var l = locks(), box = $("locks"), openDay = isOpenDay(), allOpen = l.letters && l.light && l.code;
     var isOpen = capsuleOpen();
     $("capsule").dataset.open = isOpen ? "1" : "0";
-    $("capText").textContent = isOpen ? "แคปซูลเปิดแล้ว จดหมายจากทีมอยู่ด้านล่าง"
+    $("capText").textContent = isOpen ? "แคปซูลเปิดแล้ว อ่านจดหมายจากทีมได้ที่หน้า \"ทีม\""
       : allOpen ? "กุญแจเปิดครบทั้งสามดอกแล้ว แคปซูลจะเปิดพร้อมกันวันที่ " + openLabel()
       : "ข้างในมีจดหมายจากทีมถึงทีมในปีหน้า ต้องเปิดกุญแจให้ครบสามดอก ไม่มีใครเปิดคนเดียวได้";
     box.textContent = "";

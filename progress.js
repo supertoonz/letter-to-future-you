@@ -157,7 +157,6 @@
 
   function renderAfter() {
     var openDay = isOpenDay(), capOpen = L.capsuleOpen();
-    $("afterBox").hidden = !openDay;
     $("teamLetter").hidden = !capOpen;
     var ul = $("wishes"); ul.textContent = "";
     if (capOpen) S.wishes.forEach(function (t) { ul.appendChild(el("li", "", t)); });
