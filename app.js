@@ -73,6 +73,7 @@
   var sharePick = {};      // คำตอบที่ติ๊กไว้ว่าจะแชร์
   var thankPick = null, thankTo = "", buddyTo = "";
   var lastLevel = null, clueTried = false, wishBusy = false, wishTries = 0, guessBusy = false, hostDirty = false, goalDirty = false;
+  var wallSig = "";
   var cfgLoaded = false, capLoaded = false, wishesLoaded = false, capMarked = false, sealBusy = false, mineShown = false, wishIdSet = {};
 
   // ---------- เครื่องมือเล็กๆ ----------
@@ -238,11 +239,15 @@
     };
   }
   // เมื่อแคปซูลเปิดแล้วจะเปิดตลอดไป แม้ภายหลังมีคนเอาของประดับออกจนแสงลดลง
+  // แต่ต้องถึงวันเปิดตามนาฬิกาของผู้ชมเองเสมอ เครื่องที่นาฬิกาเดินเร็วจึงเปิดแคปซูลให้คนอื่นก่อนวันไม่ได้
   function capsuleOpen() {
+    if (!isOpenDay()) return false;
     if (capsuleState && Number.isFinite(capsuleState.openedAt)) return true;
     var l = locks();
-    return l.letters && l.light && l.code && isOpenDay();
+    return l.letters && l.light && l.code;
   }
+  // ข้อมูลจากแคชในเครื่องอาจเก่า จึงไม่นับว่าโหลดแล้วจนกว่าจะได้ข้อมูลสดจากเซิร์ฟเวอร์
+  function fresh(snap) { return !(snap && snap.metadata && snap.metadata.fromCache); }
   function allLoaded() { return cfgLoaded && treeLoaded && careLoaded && capLoaded && wishesLoaded; }
   function markCapsuleOpen() {
     if (capMarked || !ready || !db || !uid || !allLoaded() || !capsuleState || Number.isFinite(capsuleState.openedAt) || !capsuleOpen()) return;
@@ -636,7 +641,10 @@
   function renderWall() {
     var box = $("letters");
     $("wall").hidden = !isOpenDay() || wallDocs.length === 0;
-    box.textContent = "";
+    // สร้างใหม่เฉพาะเมื่อเนื้อหาเปลี่ยน โฟกัสของคนที่ใช้คีย์บอร์ดจะได้ไม่หายทุกครั้งที่ข้อมูลอื่นอัปเดต
+    var sig = JSON.stringify([uid, wallDocs.map(function (d) { return [d.id, d.data(), nameOf(d.id)]; }), reactions]);
+    if (sig === wallSig) return;
+    wallSig = sig; box.textContent = "";
     var docs = wallDocs.slice().sort(function (a, b) { return (a.id === uid ? -1 : 0) - (b.id === uid ? -1 : 0); });
     docs.forEach(function (d) { box.appendChild(letterCard(d.id, d.data() || {}, d.id === uid, { react: true })); });
   }
@@ -860,7 +868,9 @@
         guesses[uid] = { n: used + 1 };
         if (!right) return;
         var state = { solvedAt: Date.now() };
-        return db.doc("capsule/state").set(state).then(function () { capsuleState = state; });
+        // ถ้ามีเอกสารอยู่แล้วให้เติมเฉพาะ solvedAt จะได้ไม่ลบค่าอื่นที่แท็บอื่นเขียนไว้
+        var ref = db.doc("capsule/state");
+        return (capsuleState ? ref.update(state) : ref.set(state)).then(function () { capsuleState = Object.assign({}, capsuleState, state); });
       })
       .then(function () {
         guessBusy = false; $("codeTry").value = "";
@@ -910,13 +920,13 @@
     db.collection("config").onSnapshot(function (snap) {
       var round = null, code = null;
       snap.docs.forEach(function (d) { if (d.id === "round") round = d.data(); if (d.id === "code") code = d.data(); });
-      cfg = parseCfg(round); codeCfg = parseCode(code); cfgLoaded = true;
+      cfg = parseCfg(round); codeCfg = parseCode(code); cfgLoaded = cfgLoaded || fresh(snap);
       changed();
     }, quiet);
     db.collection("tree").limit(500).onSnapshot(function (snap) {
       var next = {};
       snap.docs.forEach(function (d) { if (validId(d.id)) next[d.id] = d.data() || {}; });
-      tree = next; sealedIds = Object.keys(next).sort(); treeLoaded = true;
+      tree = next; sealedIds = Object.keys(next).sort(); treeLoaded = treeLoaded || fresh(snap);
       changed();
     }, quiet);
     db.collection("letters").limit(500).onSnapshot(function (snap) {
@@ -927,7 +937,7 @@
     db.collection("care").limit(500).onSnapshot(function (snap) {
       var next = {};
       snap.docs.forEach(function (d) { next[d.id] = d.data() || {}; });
-      care = next; careLoaded = true; changed();
+      care = next; careLoaded = careLoaded || fresh(snap); changed();
       names(feedIds()).then(renderFeed);
     }, quiet);
     db.collection("reactions").limit(500).onSnapshot(function (snap) {
@@ -943,12 +953,12 @@
     db.collection("capsule").onSnapshot(function (snap) {
       capsuleState = null;
       snap.docs.forEach(function (d) { if (d.id === "state") capsuleState = d.data() || null; });
-      capLoaded = true; changed();
+      capLoaded = capLoaded || fresh(snap); changed();
     }, quiet);
     db.collection("wishes").limit(500).onSnapshot(function (snap) {
       wishes = snap.docs.map(function (d) { return cleanText((d.data() || {}).t, TEXT_MAX); }).filter(Boolean);
       wishIdSet = {}; snap.docs.forEach(function (d) { wishIdSet[d.id] = true; });
-      wishesLoaded = true; changed();
+      wishesLoaded = wishesLoaded || fresh(snap); changed();
     }, quiet);
   }
 

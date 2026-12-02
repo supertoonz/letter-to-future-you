@@ -31,6 +31,8 @@ You check that the repository is in the shape the project expects. You change no
 7. No secrets, credentials or personal data are committed.
 8. The working tree is clean, or you list what is uncommitted.
 9. No file has grown past about 600 lines without a reason. If one has, name the parts that could be separated.
+10. `game.js` contains no reference to `document`, `window.claude` or `db.`, and every function it exports is used by a test in `tests/game.test.js`.
+11. No function named `render...` contains a database write (`.set(`, `.update(`, `.delete(`).
 
 ## Report format
 

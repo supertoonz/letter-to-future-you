@@ -1,13 +1,19 @@
 // in-memory stand-in for the artifact db and user capabilities
 (function () {
+  var Q = new URLSearchParams(location.search);
+  // fixed clock so the tests give the same result on any date; ?now=<ISO date> overrides it
+  var base = Date.parse(Q.get("now") || "2026-12-10T12:00:00+07:00"), realNow = Date.now.bind(Date), t0 = realNow();
+  Date.now = function () { return base + (realNow() - t0); };
+  var slow = Q.get("slow") || ""; // name of a collection whose updates arrive late, to test load order
+  function later(c, fn) { setTimeout(fn, c === slow ? 400 : 0); }
   var store = window.__store = {}, subs = [], seq = 0;
-  var ME = new URLSearchParams(location.search).get("me") || "u_a";
+  var ME = Q.get("me") || "u_a";
   // the real database delivers frozen data; freezing here catches code that mutates it
   function deepFreeze(o) { if (o && typeof o === "object") { Object.keys(o).forEach(function (k) { deepFreeze(o[k]); }); Object.freeze(o); } return o; }
   function parent(p) { return p.split("/").slice(0, -1).join("/"); }
   function snapDoc(p) { var d = store[p]; return { id: p.split("/").pop(), exists: d !== undefined, data: function () { return d === undefined ? undefined : deepFreeze(JSON.parse(JSON.stringify(d))); } }; }
-  function colSnap(c) { var docs = Object.keys(store).filter(function (p) { return parent(p) === c; }).sort().map(snapDoc); return { docs: docs, size: docs.length, empty: !docs.length }; }
-  function fire(c) { subs.forEach(function (s) { if (s.c === c) setTimeout(function () { s.fn(colSnap(c)); }, 0); }); }
+  function colSnap(c) { var docs = Object.keys(store).filter(function (p) { return parent(p) === c; }).sort().map(snapDoc); return { docs: docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } }; }
+  function fire(c) { subs.forEach(function (s) { if (s.c === c) later(c, function () { s.fn(colSnap(c)); }); }); }
   function doc(p) {
     return {
       id: p.split("/").pop(), path: p,
@@ -21,7 +27,7 @@
     var q = {
       path: c, limit: function () { return q; },
       doc: function (id) { return doc(c + "/" + (id || "r" + (++seq) + "x")); },
-      onSnapshot: function (fn) { subs.push({ c: c, fn: fn }); setTimeout(function () { fn(colSnap(c)); }, 0); return function () {}; }
+      onSnapshot: function (fn) { subs.push({ c: c, fn: fn }); later(c, function () { fn(colSnap(c)); }); return function () {}; }
     };
     return q;
   }

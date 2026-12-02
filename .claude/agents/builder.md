@@ -21,6 +21,7 @@ You implement one scoped piece of work on the Letter to future you page and hand
 - Anything that came from the database or from another person is put on the page with `textContent`, never as HTML.
 - Light, tree level, badges and lock status are calculated from existing data. Do not store them.
 - Do not reorder the `DECOS` list; saved ornaments refer to it by position.
+- Follow the rules under "Code design" in `CLAUDE.md`: pure rules in `game.js`, render functions that only draw, actions that write.
 - If your change needs a new access rule, add it to the rules block in `README.md` and say so in your report.
 
 ## Finishing

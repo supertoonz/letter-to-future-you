@@ -22,6 +22,7 @@ You review one branch before it is merged. You did not write this code. You chan
 5. **Injection.** Data from the database or from other people must reach the page only through `textContent`.
 6. **Usability.** Anything that stops a person completing a step on a phone or with a keyboard.
 7. **Tests and docs.** Changed behaviour has a check in `tests/`. `README.md` and `GAME_DESIGN.md` match the code.
+8. **Code design.** Check the changed code against each rule under "Code design" in `CLAUDE.md`. Report a broken rule as "risk", naming the rule and the function. Judge only code this branch added or changed, not code that was already there.
 
 ## Do not report
 

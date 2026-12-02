@@ -19,5 +19,7 @@ run() { # name, extra head scripts, test script, query string
 run play "" play.test.js ""
 run second second.seed.js second.test.js "?me=u_b"
 run returning returning.seed.js returning.test.js "?me=u_b"
+run slowconfig slowconfig.seed.js slowconfig.test.js "?me=u_b&slow=config&now=2026-12-23T12:00:00%2B07:00"
+run earlyclock returning.seed.js earlyclock.test.js "?me=u_b"
 [ $failed -eq 0 ] && echo "ALL PASSED" || echo "SOME FAILED"
 exit $failed
