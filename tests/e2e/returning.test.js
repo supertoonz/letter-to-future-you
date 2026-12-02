@@ -8,6 +8,7 @@
   window.onerror = function (m) { out.push("JSERROR " + m); };
   (async function () {
     await wait(500);
+    ok("on open day the app opens on the letter page", !document.getElementById("page-letter").hidden && document.querySelectorAll(".page:not([hidden])").length === 1);
     ok("capsule open on load", $("capsule").dataset.open === "1" && !$("teamLetter").hidden);
     ok("capsule opening recorded", store["capsule/state"].openedAt > 0);
     ok("wish published once", wishCount() === 1 && $("wishes").textContent.indexOf("เบาลง") >= 0, wishCount());
@@ -30,6 +31,7 @@
     // capsule stays open when Light drops
     $("decoClear").click(); await wait(120);
     ok("tree dropped below level 5", $("tree").dataset.level === "4", $("tree").dataset.level);
+    ok("page did not change by itself while the player worked", !document.getElementById("page-letter").hidden && location.hash === "");
     ok("capsule stays open after Light drops", $("capsule").dataset.open === "1" && !$("teamLetter").hidden);
     finish();
   })().catch(function (e) { finish("\nCRASH " + (e && e.stack || e)); });

@@ -97,6 +97,9 @@
     var used = guessOf(S.uid), total = 0;
     Object.keys(S.guesses).forEach(function (id) { total += guessOf(id); });
     $("codeRow").hidden = !S.codeCfg || l.code;
+    var ci = myClueIndex();
+    $("capClue").hidden = ci < 0 || l.code;
+    if (ci >= 0) $("capClue").textContent = "🔎 คำใบ้ของคุณ: " + S.codeCfg.clues[ci];
     $("codeGo").disabled = !S.db || !S.uid || !S.ready || S.guessBusy || used >= GUESS_MAX;
     $("codeText").textContent = (used >= GUESS_MAX ? "คุณใช้สิทธิ์ลองครบแล้ว ส่งคำใบ้ให้เพื่อนที่ยังมีสิทธิ์ลอง" : "คุณลองได้อีก " + (GUESS_MAX - used) + " ครั้ง คุยกับทีมให้มั่นใจก่อนลอง") +
       (total ? " ทั้งทีมลองไปแล้ว " + total + " ครั้ง" : "");

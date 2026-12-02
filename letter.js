@@ -136,7 +136,6 @@
     S.arriveId = S.mine && validId(S.mine.treeId) ? S.mine.treeId : null;
     L.go("tree"); // ซองไปแขวนอยู่ที่หน้าต้นไม้
     L.render();
-    $("treeBox").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   $("write").addEventListener("input", saveDraft);

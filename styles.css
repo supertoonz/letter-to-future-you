@@ -195,6 +195,7 @@ button.orn:hover .hang { transform: rotate(-4deg); }
 .tabs a[aria-current="page"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); font-weight: 600; }
 .tabs a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .page:focus { outline: none; }
+#myLetter, .page { scroll-margin-top: 72px; } /* เว้นที่ให้แถบเมนูที่ติดอยู่ด้านบน */
 h3 { font-family: var(--font-display); font-size: 1.1rem; margin: 0; }
 .tree[data-lit="1"] .lights { display: inline; }
 .tree[data-level="1"] { --star: var(--star-dim); }

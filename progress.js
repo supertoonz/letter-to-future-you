@@ -179,7 +179,7 @@
   }
 
   function renderHost() {
-    $("hostBox").hidden = !(S.canEdit && S.db && S.ready);
+    $("hostBox").hidden = !L.canSeeHost();
     if (!S.canEdit) return;
     if (!S.hostDirty) {
       $("cfgTeam").value = S.cfg.teamSize > 0 ? String(S.cfg.teamSize) : "";

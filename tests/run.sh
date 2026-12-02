@@ -23,5 +23,7 @@ run slowconfig slowconfig.seed.js slowconfig.test.js "?me=u_b&slow=config&now=20
 run earlyclock earlyclock.seed.js earlyclock.test.js "?me=u_b"
 run pages-editor "" pages.test.js "#/team"
 run pages-member second.seed.js pages.test.js "?me=u_b#/team"
+run startup-signedout "" startup.test.js "?signedout=1"
+run startup-stalled "" startup.test.js "?stall=1"
 [ $failed -eq 0 ] && echo "ALL PASSED" || echo "SOME FAILED"
 exit $failed

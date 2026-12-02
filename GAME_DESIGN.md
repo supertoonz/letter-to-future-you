@@ -60,7 +60,7 @@ The host plays as a normal player too. The host cannot read anyone's letter.
 
 The app is split into separate pages, shown one at a time. It is one column, at most 680px wide, and works on a phone.
 
-Two things stay on screen on every page: the status bar (tree level, Light bar, letters sealed, days to open day) and a row of tabs for moving between pages. The tabs stay at the top of the screen while scrolling. Each page has its own address (for example `#/tree`), so the browser's back button and a shared link both work.
+Two things stay on screen on every page: the status bar (tree level, Light bar, letters sealed, days to open day) and a row of tabs for moving between pages. The tabs stay at the top of the screen while scrolling. Each page has its own address inside the app (for example `#/tree`), which the browser's back button follows. Whether that address can be seen or shared when the app runs inside claude.ai has not been checked.
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -90,12 +90,15 @@ Two things stay on screen on every page: the status bar (tree level, Light bar, 
 
 | Situation | Opens on |
 |---|---|
+| Still loading, and the address names no page | No page yet: only the status bar, with a "connecting" message |
 | The address names a page | That page |
 | Not yet sealed, before open day | Letter |
 | Sealed, before open day | Tree |
 | Open day and after | Letter |
 
-Sealing a letter moves the player to the Tree page so they see their envelope arrive.
+The first page is chosen once, when loading finishes. After that the page changes only when the player picks a tab, with one exception: sealing a letter moves the player to the Tree page so they see their envelope arrive. If loading fails or takes more than 10 seconds, the Letter page is shown with a message in the status bar.
+
+Messages about connecting and signing in appear in the status bar, so they are visible from every page. The player's clue card appears both on the Quests page and beside the code entry on the Tree page.
 
 ### Feedback moments
 

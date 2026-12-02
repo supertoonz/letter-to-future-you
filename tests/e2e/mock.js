@@ -37,12 +37,13 @@
   var db = { doc: doc, collection: col };
   var people = { u_a: "Anong", u_b: "Boon", u_c: "Chai" };
   var user = {
-    id: function () { return Promise.resolve(ME); },
+    id: function () { return Promise.resolve(Q.get("signedout") ? null : ME); }, // ?signedout=1 plays a visitor with no account
     canEdit: function () { return Promise.resolve(ME === "u_a"); },
     profiles: function (ids) { var o = {}; ids.forEach(function (i) { o[i] = { id: i, name: people[i] || "" }; }); return Promise.resolve(o); },
     search: function (q) { return Promise.resolve(Object.keys(people).filter(function (i) { return people[i].toLowerCase().indexOf(q.toLowerCase()) >= 0; }).map(function (i) { return { id: i, name: people[i] }; })); }
   };
-  window.claude = { use: function (n) { return Promise.resolve(n === "db" ? db : n === "user" ? user : null); } };
+  // ?stall=1 plays a connection that never answers, to test the loading state
+  window.claude = { use: function (n) { return Q.get("stall") ? new Promise(function () {}) : Promise.resolve(n === "db" ? db : n === "user" ? user : null); } };
   if (KEEP) try { var saved = JSON.parse(sessionStorage.getItem("ltf-preview") || "null"); if (saved) { Object.assign(store, saved); restored = true; } } catch (e) {}
   if (restored) return;
   // other players already in the game

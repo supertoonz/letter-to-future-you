@@ -85,6 +85,7 @@
     cfgLoaded: false, capLoaded: false, wishesLoaded: false, capMarked: false, sealBusy: false, mineShown: false, wishIdSet: {},
     draftTimer: null,
     nameCache: {},
+    page: null,  // หน้าที่เลือกให้ครั้งเดียวเมื่อโหลดเสร็จ ใช้เมื่อที่อยู่เว็บไม่ได้ระบุหน้า
   };
   S.cfg = parseCfg(null);
 

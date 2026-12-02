@@ -28,6 +28,7 @@
         <div class="bar" aria-hidden="true"><i id="hudBar"></i></div>
         <p class="hudstats"><span id="hudSealed"></span><span id="hudDays"></span></p>
         <p class="status" id="hudMsg" role="status"></p>
+        <p class="status" id="appStatus" role="status">กำลังเชื่อมต่อที่เก็บจดหมาย…</p>
       </div>
     </div>
   </section>
@@ -79,7 +80,7 @@
             <button type="submit" id="seal">ปิดผนึกจดหมาย +10 ✨</button>
             <button type="button" class="ghost" id="cancelRewrite" hidden>ยกเลิก เก็บฉบับเดิมไว้</button>
           </div>
-          <p class="status" id="writeStatus" role="status">กำลังเชื่อมต่อที่เก็บจดหมาย…</p>
+          <p class="status" id="writeStatus" role="status"></p>
         </form>
 
         <div id="sealed" hidden>
@@ -175,6 +176,7 @@
             <button type="button" id="codeGo">ลองรหัส</button>
           </div>
           <p class="hint" id="codeText"></p>
+          <p class="myclue" id="capClue" hidden></p>
         </div>
         <div id="pubCluesBox" hidden>
           <p class="subhead">คำใบ้ที่ยังไม่มีใครถือ</p>

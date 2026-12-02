@@ -200,7 +200,7 @@
     c.notes.push({ t: text, at: Date.now() }); c.water = Math.max(c.water, c.notes.length);
     saveCare(c, function () {
       $("noteText").value = "";
-      setStatus($("careStatus"), "รดน้ำแล้ว +" + LIGHT_WATER + " ✨ ข้อความของคุณอยู่ในกำลังใจของทีม");
+      setStatus($("careStatus"), "รดน้ำแล้ว +" + LIGHT_WATER + " ✨ ข้อความของคุณอยู่ที่หน้า \"ทีม\"");
       var treeEl = $("tree");
       treeEl.classList.remove("raining"); void treeEl.offsetWidth; treeEl.classList.add("raining");
       setTimeout(function () { treeEl.classList.remove("raining"); }, 1800);

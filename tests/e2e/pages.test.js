@@ -11,11 +11,19 @@
   (async function () {
     await wait(500);
     ok("address #/team opens the team page on load", shown() === "team" && current() === "team", shown());
-    ok("every section sits inside exactly one page", ["letterBox", "myLetter", "goalBox", "treeBox", "questBox", "progressBox", "feedBox", "teamLetter", "moodSum", "wall", "hostBox"].every(function (id) { return $(id).closest(".page"); }));
+    ok("pages are not nested", document.querySelector(".page .page") === null && document.querySelectorAll(".page").length === 5);
+    ok("every section sits inside a page", ["letterBox", "myLetter", "goalBox", "treeBox", "questBox", "progressBox", "feedBox", "teamLetter", "moodSum", "wall", "hostBox"].every(function (id) { return $(id).closest(".page"); }));
     for (var name of ["letter", "tree", "quests", "team"]) {
       $("tabs").querySelector('a[data-page="' + name + '"]').click(); await wait(60);
       ok("tab " + name + " shows only that page", shown() === name && current() === name && location.hash === "#/" + name, shown());
     }
+    // far down a long page, changing page must start the new page at its top
+    document.body.style.minHeight = "6000px"; window.scrollTo(0, 3000); await wait(60);
+    $("tabs").querySelector('a[data-page="tree"]').click(); await wait(120);
+    var top = $("page-tree").getBoundingClientRect().top;
+    ok("changing page from far down starts the new page at its top", window.scrollY < 3000 && top >= 0 && top < window.innerHeight, "scrollY " + Math.round(window.scrollY) + " top " + Math.round(top));
+    ok("focus moves to the new page", document.activeElement === $("page-tree"));
+    document.body.style.minHeight = ""; window.scrollTo(0, 0);
     ok("status bar and tabs stay visible on every page", !$("topBox").closest(".page") && !$("tabs").closest(".page"));
     location.hash = "#/host"; await wait(60);
     if (editor) ok("editor can open the host page", shown() === "host" && !$("hostBox").hidden, shown());

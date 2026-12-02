@@ -4,7 +4,7 @@
   var S = L.S, validId = L.validId, $ = L.$, setStatus = L.setStatus, letterPath = L.letterPath,
     goalPath = L.goalPath, names = L.names, subscribe = L.subscribe;
 
-  function changed() { L.ensureClue(); L.markCapsuleOpen(); L.maybePublishWish(); render(); }
+  function changed() { L.settlePage(); L.ensureClue(); L.markCapsuleOpen(); L.maybePublishWish(); render(); }
 
   function render() {
     L.fillDates();
@@ -14,12 +14,14 @@
   }
 
   function init() {
-    var st = $("writeStatus");
+    var st = $("appStatus"); // ข้อความเรื่องการเชื่อมต่ออยู่ในแถบบนสุด จึงเห็นได้จากทุกหน้า
     if (!(window.claude && window.claude.use)) {
-      setStatus(st, "หน้านี้บันทึกจดหมายได้เมื่อเปิดผ่านลิงก์ของ Claude และเข้าสู่ระบบแล้ว", true); render(); return;
+      setStatus(st, "หน้านี้บันทึกจดหมายได้เมื่อเปิดผ่านลิงก์ของ Claude และเข้าสู่ระบบแล้ว", true); L.settlePage(true); render(); return;
     }
     var timer = setTimeout(function () {
-      if (!S.ready) setStatus(st, "ยังเชื่อมต่อที่เก็บจดหมายไม่ได้ เขียนต่อได้ ระบบจะลองเชื่อมต่อให้เอง");
+      if (S.ready) return;
+      setStatus(st, "ยังเชื่อมต่อที่เก็บจดหมายไม่ได้ เขียนต่อได้ ระบบจะลองเชื่อมต่อให้เอง");
+      L.settlePage(true); render();
     }, 10000);
     Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
       S.db = r[0]; S.user = r[1];
@@ -29,7 +31,7 @@
       if (!S.db || !S.uid) {
         clearTimeout(timer);
         setStatus(st, "ต้องเข้าสู่ระบบ Claude ก่อนจึงจะปิดผนึกจดหมายได้", true);
-        render(); return;
+        L.settlePage(true); render(); return;
       }
       subscribe(); names([S.uid]);
       return Promise.all([S.db.doc(letterPath()).get(), S.db.doc(goalPath()).get().catch(function () { return null; })]).then(function (snaps) {
@@ -43,6 +45,7 @@
     }).catch(function () {
       clearTimeout(timer);
       setStatus(st, "โหลดจดหมายไม่สำเร็จ ปิดแล้วเปิดหน้านี้ใหม่อีกครั้ง", true);
+      L.settlePage(true); render();
     });
   }
 
