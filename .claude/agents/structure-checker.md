@@ -19,7 +19,7 @@ You check that the repository is in the shape the project expects. You change no
 | `IMPLEMENTATION_PLAN.md` | What is built, what is not, and how it was planned. |
 | `CLAUDE.md` | Short instructions for agents working in this repository. |
 | `.claude/agents/` | Agent definitions. |
-| `.claude/commands/` | Team commands, such as `/work`. |
+| `.claude/skills/` | Team skills, one folder each with a `SKILL.md`, such as `/work`. A skill that can merge or commit sets `disable-model-invocation: true` so it runs only when a person types it. There is no `.claude/commands/` folder; that is the older format. |
 | `.claude/settings.json` | Shared hooks only. It must not contain `permissions.allow` rules; personal settings go in `.claude/settings.local.json`, which git ignores. |
 | `.claude/hooks/` | Scripts the hooks run. `guard-commit.js` blocks Claude's commits on `main` and commits while `npm test` fails. |
 | `CONTRIBUTING.md` | How a person sets up and starts work. Written in Thai. |

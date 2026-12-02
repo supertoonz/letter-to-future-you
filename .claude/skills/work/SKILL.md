@@ -1,6 +1,8 @@
 ---
+name: work
 description: Do a piece of work on Letter to future you using the team's lead workflow (branch, build, test, independent review, merge)
 argument-hint: <what you want built, fixed or changed>
+disable-model-invocation: true
 ---
 
 Act as the lead for this piece of work, following "How work flows" in `CLAUDE.md` step by step. Read `CLAUDE.md` first if you have not already.

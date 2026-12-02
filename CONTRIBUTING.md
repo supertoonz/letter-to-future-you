@@ -68,7 +68,7 @@ Claude จะไม่ทำสี่อย่างนี้เอง ต้อ
 |---|---|---|
 | [CLAUDE.md](CLAUDE.md) | กฎของโปรเจกต์ กฎออกแบบโค้ด และขั้นตอนของหัวหน้าทีม | เมื่อทีมตกลงเปลี่ยนวิธีทำงาน |
 | [.claude/agents/](.claude/agents/) | บทบาทของ `builder`, `reviewer`, `structure-checker` | เมื่ออยากให้ agent ตรวจเข้มขึ้นหรือเบาลง |
-| [.claude/commands/work.md](.claude/commands/work.md) | คำสั่ง `/work` | เมื่อเปลี่ยนลำดับขั้นตอน |
+| [.claude/skills/work/SKILL.md](.claude/skills/work/SKILL.md) | คำสั่ง `/work` ทำงานเฉพาะเมื่อคนพิมพ์สั่ง Claude เรียกใช้เองไม่ได้ | เมื่อเปลี่ยนลำดับขั้นตอน |
 | [.claude/settings.json](.claude/settings.json) และ [.claude/hooks/guard-commit.js](.claude/hooks/guard-commit.js) | กฎที่ระบบบังคับเอง ไม่ขึ้นกับ Claude | เมื่ออยากเพิ่มหรือผ่อนกฎที่บังคับ |
 
 การแก้ไฟล์ในตารางนี้มีผลกับทุกคนในทีม ให้ทำบน branch และให้คนในทีมดูก่อน merge เหมือนโค้ด
