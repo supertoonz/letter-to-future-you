@@ -5,6 +5,7 @@ A year-end reflection page played as a co-operative team game. Static page publi
 - What the game is: `GAME_DESIGN.md`
 - What is built and what is not: `IMPLEMENTATION_PLAN.md`
 - Publishing, access rules and data paths: `README.md` (in Thai, like the page's own text)
+- How a person sets up and starts work: `CONTRIBUTING.md` (in Thai)
 
 ## Commands
 
@@ -48,7 +49,7 @@ Definitions are in `.claude/agents/`:
 
 ## How work flows
 
-The main session acts as the lead. It splits the work, hands pieces to agents, and is the only one that merges. Follow these steps for any change larger than a one-line fix.
+The main session acts as the lead. It splits the work, hands pieces to agents, and is the only one that merges. Follow these steps for any change larger than a one-line fix. The `/work` command in `.claude/commands/work.md` starts this sequence for a described piece of work.
 
 1. **Plan.** List the pieces of work and which file each one touches. Two pieces that touch the same file are done one after the other, not in parallel.
 2. **Check the ground.** Run `structure-checker` before a round of several pieces, and fix what it reports first.

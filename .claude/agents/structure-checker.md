@@ -19,6 +19,8 @@ You check that the repository is in the shape the project expects. You change no
 | `IMPLEMENTATION_PLAN.md` | What is built, what is not, and how it was planned. |
 | `CLAUDE.md` | Short instructions for agents working in this repository. |
 | `.claude/agents/` | Agent definitions. |
+| `.claude/commands/` | Team commands, such as `/work`. |
+| `CONTRIBUTING.md` | How a person sets up and starts work. Written in Thai. |
 
 ## Checks
 
