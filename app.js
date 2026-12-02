@@ -2,9 +2,10 @@
   "use strict";
 
   // ---------- ค่าที่ปรับได้ ----------
-  // วันเปิด จำนวนคนในทีม และเกณฑ์เลเวล แก้จากแผง "ตั้งค่าสำหรับผู้จัด" บนหน้าได้ (เก็บที่ config/round)
-  var DEFAULT_OPEN = "2026-12-22T00:00:00+07:00";
-  var DEFAULT_LEVELS = [0, 3, 6, 10, 14]; // แสง ✨ ต่อคน ที่ต้องมีสำหรับเลเวล 1-5
+  // วันเปิดเริ่มต้นและเกณฑ์เลเวลอยู่ใน game.js ส่วนวันเปิดและจำนวนคนในทีมแก้จากแผง "ตั้งค่าสำหรับผู้จัด" บนหน้าได้
+  var G = window.LetterGame;
+  var validId = G.validId, cleanText = G.cleanText, parseCfg = G.parseCfg, parseCode = G.parseCode;
+  var hashCode = G.hashCode, makeRound = G.makeRound, rand = G.rand;
   var QUESTIONS = [
     ["q1", "ปีนี้ภูมิใจกับอะไรที่สุด"],
     ["q2", "ปีนี้อะไรยากที่สุด และได้เรียนรู้อะไร"],
@@ -52,7 +53,8 @@
   var moodMap = {};
   MOODS.forEach(function (m) { moodMap[m[0]] = m; });
   function moodOf(key) { return typeof key === "string" && Object.prototype.hasOwnProperty.call(moodMap, key) ? moodMap[key] : null; }
-  var DRAFT_KEY = "letter-draft-2026-v6";
+  var DRAFT_KEY = "letter-draft-2026-v5";
+  var GOAL_DOC = "goal-2027"; // เป้าหมายของรอบนี้ ชื่อคงที่ ไม่ขึ้นกับวันเปิดที่ผู้จัดตั้ง
   var SVG_NS = "http://www.w3.org/2000/svg";
   var TH_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
   var EN_MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -70,7 +72,8 @@
   var wallDocs = [], care = {}, reactions = {}, guesses = {}, wishes = [];
   var sharePick = {};      // คำตอบที่ติ๊กไว้ว่าจะแชร์
   var thankPick = null, thankTo = "", buddyTo = "";
-  var lastLevel = null, clueTried = false, wishBusy = false, guessBusy = false, hostDirty = false, goalDirty = false;
+  var lastLevel = null, clueTried = false, wishBusy = false, wishTries = 0, guessBusy = false, hostDirty = false, goalDirty = false;
+  var cfgLoaded = false, capLoaded = false, wishesLoaded = false, capMarked = false, sealBusy = false, mineShown = false, wishIdSet = {};
 
   // ---------- เครื่องมือเล็กๆ ----------
   function el(tag, cls, text) {
@@ -80,31 +83,12 @@
     return e;
   }
   function setStatus(node, text, err) { node.textContent = text; node.classList.toggle("err", !!err); }
-  function validId(v) { return typeof v === "string" && /^[A-Za-z0-9_-]{1,100}$/.test(v); }
-  function cleanText(v, max) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : ""; }
   function openAt() { return Date.parse(cfg.openAt); }
   function isOpenDay() { return Date.now() >= openAt(); }
   function bkk(ts) { var d = new Date(ts + 7 * 3600000); return { d: d.getUTCDate(), m: d.getUTCMonth(), y: d.getUTCFullYear() }; }
   function openLabel() { var p = bkk(openAt()); return p.d + " " + TH_MONTHS[p.m] + " " + p.y; }
   function letterPath() { return "data/users/" + uid + "/letter"; }
-  function goalPath() { return "data/users/" + uid + "/goal-" + (bkk(openAt()).y + 1); }
-
-  function parseCfg(d) {
-    d = d || {};
-    var c = { openAt: DEFAULT_OPEN, teamSize: 0, levels: DEFAULT_LEVELS.slice(), sealTarget: 0.7, revealClues: d.revealClues === true };
-    if (typeof d.openAt === "string" && Number.isFinite(Date.parse(d.openAt))) c.openAt = d.openAt;
-    if (Number.isInteger(d.teamSize) && d.teamSize > 0 && d.teamSize <= 500) c.teamSize = d.teamSize;
-    if (Array.isArray(d.levels) && d.levels.length === 5 && d.levels.every(function (v, i) {
-      return typeof v === "number" && v >= 0 && (i === 0 || v > d.levels[i - 1]);
-    })) c.levels = d.levels.slice();
-    if (typeof d.sealTarget === "number" && d.sealTarget > 0 && d.sealTarget <= 1) c.sealTarget = d.sealTarget;
-    return c;
-  }
-  function parseCode(d) {
-    if (!d || !Array.isArray(d.clues) || typeof d.salt !== "string" || typeof d.hash !== "string") return null;
-    var clues = d.clues.filter(function (s) { return typeof s === "string"; }).slice(0, 24);
-    return clues.length ? { clues: clues, salt: d.salt, hash: d.hash } : null;
-  }
+  function goalPath() { return "data/users/" + uid + "/" + GOAL_DOC; }
 
   // ---------- ร่างจดหมาย ----------
   function loadDraft() {
@@ -218,7 +202,12 @@
     return arr.map(function (n) { return { t: cleanText(n && n.t, TEXT_MAX), at: n && Number.isFinite(n.at) ? n.at : 0 }; })
       .filter(function (n) { return n.t; }).slice(0, WATER_MAX);
   }
-  function waterOf(c) { var w = c && Number(c.water); return Number.isFinite(w) ? Math.max(0, Math.min(WATER_MAX, Math.floor(w))) : 0; }
+  // จำนวนครั้งที่รดน้ำ: นับจากข้อความ และยังนับการรดน้ำแบบเก่าที่ไม่มีข้อความให้ด้วย
+  function waterOf(c) {
+    var w = c && Number(c.water), n = cleanNotes(c && c.notes).length;
+    w = Number.isFinite(w) ? Math.floor(w) : 0;
+    return Math.max(0, Math.min(WATER_MAX, Math.max(w, n)));
+  }
   function lightOfCare(c) { return waterOf(c) * LIGHT_WATER + cleanDecos(c && c.decos).length * LIGHT_DECO; }
   function myCare() {
     var my = (uid && care[uid]) || {};
@@ -232,11 +221,7 @@
     return t;
   }
   function levelInfo() {
-    var team = teamEff(), total = teamLight(), pp = total / team, lv = 1;
-    cfg.levels.forEach(function (th, i) { if (pp >= th) lv = i + 1; });
-    var from = Math.ceil(cfg.levels[lv - 1] * team);
-    var next = lv < 5 ? Math.ceil(cfg.levels[lv] * team) : null;
-    return { level: lv, total: total, from: from, next: next };
+    return G.levelFor(teamLight(), teamEff(), cfg.levels);
   }
   function ornamentCount() {
     var n = 0;
@@ -252,81 +237,20 @@
       code: !!(capsuleState && Number.isFinite(capsuleState.solvedAt))
     };
   }
-  function capsuleOpen() { var l = locks(); return l.letters && l.light && l.code && isOpenDay(); }
+  // เมื่อแคปซูลเปิดแล้วจะเปิดตลอดไป แม้ภายหลังมีคนเอาของประดับออกจนแสงลดลง
+  function capsuleOpen() {
+    if (capsuleState && Number.isFinite(capsuleState.openedAt)) return true;
+    var l = locks();
+    return l.letters && l.light && l.code && isOpenDay();
+  }
+  function allLoaded() { return cfgLoaded && treeLoaded && careLoaded && capLoaded && wishesLoaded; }
+  function markCapsuleOpen() {
+    if (capMarked || !ready || !db || !uid || !allLoaded() || !capsuleState || Number.isFinite(capsuleState.openedAt) || !capsuleOpen()) return;
+    capMarked = true;
+    db.doc("capsule/state").update({ openedAt: Date.now() }).catch(function () {});
+  }
 
   // ---------- รหัสทีมและคำใบ้ ----------
-  function hashCode(salt, code) {
-    var s = salt + ":" + code, h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (var i = 0; i < s.length; i++) {
-      var ch = s.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return (h2 >>> 0).toString(16) + "-" + (h1 >>> 0).toString(16);
-  }
-  // คำใบ้ทั้งหมดของรหัส d (เลข 4 หลัก) แต่ละข้อมีข้อความและเงื่อนไขที่ใช้ตรวจ
-  function cluePool(d) {
-    var P = [];
-    function add(t, f) { P.push({ t: t, f: f }); }
-    [0, 1, 2, 3].forEach(function (i) {
-      var odd = d[i] % 2;
-      add("หลักที่ " + (i + 1) + " เป็นเลข" + (odd ? "คี่" : "คู่"), function (c) { return c[i] % 2 === odd; });
-    });
-    [[0, 1], [1, 2], [2, 3]].forEach(function (p) {
-      var s = d[p[0]] + d[p[1]];
-      add("หลักที่ " + (p[0] + 1) + " กับหลักที่ " + (p[1] + 1) + " บวกกันได้ " + s, function (c) { return c[p[0]] + c[p[1]] === s; });
-    });
-    var total = d[0] + d[1] + d[2] + d[3];
-    add("เลขทั้งสี่หลักบวกกันได้ " + total, function (c) { return c[0] + c[1] + c[2] + c[3] === total; });
-    [0, 2].forEach(function (i) {
-      var hi = d[i] >= 5;
-      add("หลักที่ " + (i + 1) + (hi ? " มีค่าตั้งแต่ 5 ขึ้นไป" : " มีค่าไม่เกิน 4"), function (c) { return (c[i] >= 5) === hi; });
-    });
-    var r = d[0] % 3;
-    add("หลักที่ 1 หารด้วย 3 " + (r ? "เหลือเศษ " + r : "ลงตัว (0 นับว่าลงตัว)"), function (c) { return c[0] % 3 === r; });
-    [[0, 3], [1, 2]].forEach(function (p) {
-      var sg = Math.sign(d[p[0]] - d[p[1]]);
-      add("หลักที่ " + (p[0] + 1) + (sg > 0 ? " มากกว่า" : sg < 0 ? " น้อยกว่า" : " เท่ากับ") + "หลักที่ " + (p[1] + 1),
-        function (c) { return Math.sign(c[p[0]] - c[p[1]]) === sg; });
-    });
-    function dup(c) { return c[0] === c[1] || c[0] === c[2] || c[0] === c[3] || c[1] === c[2] || c[1] === c[3] || c[2] === c[3]; }
-    var hasDup = dup(d);
-    add(hasDup ? "ในรหัสมีเลขซ้ำกันอย่างน้อยหนึ่งคู่" : "ในรหัสไม่มีเลขซ้ำกันเลย", function (c) { return dup(c) === hasDup; });
-    var diff = Math.abs(d[1] - d[3]);
-    add("หลักที่ 2 กับหลักที่ 4 ต่างกันอยู่ " + diff, function (c) { return Math.abs(c[1] - c[3]) === diff; });
-    var mx = Math.max.apply(null, d);
-    add("เลขที่มากที่สุดในรหัสคือ " + mx, function (c) { return Math.max.apply(null, c) === mx; });
-    return P;
-  }
-  function countFits(P) {
-    var n = 0;
-    for (var v = 0; v < 10000; v++) {
-      var c = [Math.floor(v / 1000), Math.floor(v / 100) % 10, Math.floor(v / 10) % 10, v % 10], ok = true;
-      for (var i = 0; i < P.length && ok; i++) ok = P[i].f(c);
-      if (ok) n++;
-    }
-    return n;
-  }
-  function rand(n) {
-    try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); }
-  }
-  function shuffle(a) {
-    for (var i = a.length - 1; i > 0; i--) { var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
-    return a;
-  }
-  // สุ่มรหัสใหม่ แล้วคืนคำใบ้ 12 ข้อที่รวมกันชี้ได้รหัสเดียว ตัวรหัสไม่ถูกเก็บ เก็บเฉพาะ hash
-  function makeRound() {
-    var d = [rand(10), rand(10), rand(10), rand(10)];
-    var P = cluePool(d);
-    shuffle(P.slice()).forEach(function (c) {
-      if (P.length <= 12) return;
-      var rest = P.filter(function (x) { return x !== c; });
-      if (countFits(rest) === 1) P = rest;
-    });
-    var salt = String(rand(1e9)) + String(rand(1e9));
-    return { clues: shuffle(P).map(function (c) { return c.t; }), salt: salt, hash: hashCode(salt, d.join("")), at: Date.now() };
-  }
   function validClue(i) { return !!codeCfg && Number.isInteger(i) && i >= 0 && i < codeCfg.clues.length; }
   function clueCounts() {
     var cnt = codeCfg.clues.map(function () { return 0; });
@@ -344,25 +268,31 @@
   }
   // คนที่ปิดผนึกก่อนเริ่มรหัสทีม จะได้คำใบ้ตอนเปิดหน้าครั้งถัดไป ทำครั้งเดียวต่อการเปิดหน้า
   function ensureClue() {
-    if (clueTried || !ready || !treeLoaded || !db || !codeCfg || !mine || !validId(mine.treeId) || isOpenDay()) return;
+    if (clueTried || !ready || !treeLoaded || !cfgLoaded || !db || !codeCfg || !mine || !validId(mine.treeId) || isOpenDay()) return;
     if (myClueIndex() >= 0) return;
     clueTried = true;
     db.doc("tree/" + mine.treeId).set({ mood: mine.mood || "", clue: pickClue() }).catch(function () {});
   }
-  // คำอวยพรถึงทีมอยู่ในจดหมายส่วนตัวจนกว่าแคปซูลจะเปิด แล้วจึงคัดลอกออกมาแบบไม่มีชื่อ ครั้งเดียว
+  // คำอวยพรถึงทีมอยู่ในจดหมายส่วนตัวจนกว่าแคปซูลจะเปิด แล้วจึงคัดลอกออกมาแบบไม่มีชื่อ
+  // ใช้ id ที่สุ่มไว้ตั้งแต่ตอนปิดผนึก การคัดลอกซ้ำจากหลายแท็บจึงเขียนทับที่เดิม ไม่เกิดบรรทัดซ้ำ
   function maybePublishWish() {
-    if (wishBusy || !ready || !db || !mine || !capsuleOpen()) return;
+    if (wishBusy || wishTries >= 3 || !ready || !db || !mine || !allLoaded() || !capsuleOpen()) return;
     var text = cleanText(mine.wish, TEXT_MAX);
-    if (!text || validId(mine.wishId)) return;
-    wishBusy = true;
-    var ref = db.collection("wishes").doc();
-    ref.set({ t: text, at: Date.now() })
-      .then(function () { return db.doc(letterPath()).update({ wishId: ref.id }); })
-      .then(function () { mine.wishId = ref.id; })
+    if (!text) return;
+    var id = validId(mine.wishId) ? mine.wishId : null;
+    if (id && wishIdSet[id]) return;
+    wishBusy = true; wishTries++;
+    var step = Promise.resolve();
+    if (!id) {
+      id = db.collection("wishes").doc().id;
+      step = db.doc(letterPath()).update({ wishId: id }).then(function () { mine.wishId = id; });
+    }
+    step.then(function () { return db.doc("wishes/" + id).set({ t: text }); })
+      .then(function () { wishIdSet[id] = true; })
       .catch(function () {})
       .then(function () { wishBusy = false; });
   }
-  function changed() { ensureClue(); maybePublishWish(); render(); }
+  function changed() { ensureClue(); markCapsuleOpen(); maybePublishWish(); render(); }
 
   // ---------- วาดหน้า ----------
   function letterCard(id, body, isMine, opts) {
@@ -411,12 +341,16 @@
       var b = el("button", "", emoji + (n ? " " + n : "")); b.type = "button";
       b.setAttribute("aria-pressed", mineR[letterId] === i ? "true" : "false");
       b.disabled = !db || !uid;
+      b.dataset.k = letterId + ":" + i;
       b.addEventListener("click", function () {
         var next = cleanReacts(reactions[uid]);
         if (next[letterId] === i) delete next[letterId]; else next[letterId] = i;
         b.disabled = true;
         db.doc("reactions/" + uid).set({ r: next })
-          .then(function () { reactions[uid] = { r: next }; render(); })
+          .then(function () {
+            reactions[uid] = { r: next }; render();
+            Array.prototype.forEach.call(document.querySelectorAll(".reacts button"), function (x) { if (x.dataset.k === letterId + ":" + i) x.focus(); });
+          })
           .catch(function () { b.disabled = false; });
       });
       row.appendChild(b);
@@ -519,7 +453,7 @@
       ["🏠 ครบทั้งทีม", cfg.teamSize > 0 && n >= cfg.teamSize],
       ["💡 ไฟติด", l.light],
       ["🧩 นักถอดรหัส", l.code],
-      ["🎁 แคปซูลเปิด", l.letters && l.light && l.code],
+      ["🎁 แคปซูลเปิด", capsuleOpen() || (l.letters && l.light && l.code)],
       ["💝 ขอบคุณกันทั่ว", ornamentCount() >= 10]
     ]);
   }
@@ -532,7 +466,7 @@
     $("sealed").hidden = !(!openDay && mine && !rewriting);
     $("openday").hidden = !openDay;
     $("cancelRewrite").hidden = !rewriting;
-    $("seal").disabled = !ready || !db || !uid;
+    $("seal").disabled = !ready || !db || !uid || sealBusy;
     if (!openDay) { $("days").textContent = String(daysLeft()); return; }
     var locked = !!mine && !unlocked && !shared, needKey = locked && hasKey();
     $("open").hidden = !locked;
@@ -549,7 +483,9 @@
   function renderMine() {
     var sec = $("myLetter");
     var show = isOpenDay() && mine && unlocked && !shared;
-    sec.hidden = !show; sec.textContent = "";
+    sec.hidden = !show;
+    if (show === mineShown) return; // ไม่สร้างใหม่ทุกรอบ ช่องติ๊กและโฟกัสจะได้ไม่หาย
+    mineShown = show; sec.textContent = "";
     if (show) sec.appendChild(letterCard(uid, mine, true, { mood: true, pick: true }));
   }
 
@@ -613,7 +549,7 @@
       });
     });
     var can = !!db && !!uid && ready && !careBusy;
-    var waterLeft = WATER_MAX - c.water;
+    var waterLeft = WATER_MAX - c.notes.length;
     $("water").disabled = !can || waterLeft <= 0;
     $("noteText").disabled = waterLeft <= 0;
     $("waterText").textContent = waterLeft > 0
@@ -638,8 +574,9 @@
 
   function renderCapsule() {
     var l = locks(), box = $("locks"), openDay = isOpenDay(), allOpen = l.letters && l.light && l.code;
-    $("capsule").dataset.open = allOpen && openDay ? "1" : "0";
-    $("capText").textContent = allOpen && openDay ? "แคปซูลเปิดแล้ว จดหมายจากทีมอยู่ด้านล่าง"
+    var isOpen = capsuleOpen();
+    $("capsule").dataset.open = isOpen ? "1" : "0";
+    $("capText").textContent = isOpen ? "แคปซูลเปิดแล้ว จดหมายจากทีมอยู่ด้านล่าง"
       : allOpen ? "กุญแจเปิดครบทั้งสามดอกแล้ว แคปซูลจะเปิดพร้อมกันวันที่ " + openLabel()
       : "ข้างในมีจดหมายจากทีมถึงทีมในปีหน้า ต้องเปิดกุญแจให้ครบสามดอก ไม่มีใครเปิดคนเดียวได้";
     box.textContent = "";
@@ -776,21 +713,22 @@
   $("write").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var st = $("writeStatus");
-    if (!db || !uid) return;
+    if (!db || !uid || sealBusy) return;
     var answers = readForm();
     if (!QUESTIONS.some(function (q) { return answers[q[0]]; })) { setStatus(st, "เขียนอย่างน้อยหนึ่งข้อก่อนปิดผนึก", true); return; }
     var key = $("key").value.trim();
     if (!/^[0-9]{4}$/.test(key)) { setStatus(st, "ตั้งรหัสกุญแจเป็นตัวเลข 4 หลักก่อนปิดผนึก", true); $("key").focus(); return; }
     var treeId = mine && validId(mine.treeId) ? mine.treeId : db.collection("tree").doc().id;
-    var body = { answers: answers, mood: readMood(), key: key, treeId: treeId, sealedAt: Date.now(), wish: cleanText($("wish").value, TEXT_MAX) };
+    var body = { answers: answers, mood: readMood(), key: key, treeId: treeId, sealedAt: Date.now(), wish: cleanText($("wish").value, TEXT_MAX),
+      wishId: mine && validId(mine.wishId) ? mine.wishId : db.collection("wishes").doc().id };
     var leaf = { mood: body.mood };
     if (codeCfg) leaf.clue = tree[treeId] && validClue(tree[treeId].clue) ? tree[treeId].clue : pickClue();
-    $("seal").disabled = true;
+    sealBusy = true; $("seal").disabled = true;
     setStatus(st, "กำลังปิดผนึก…");
     db.doc(letterPath()).set(body)
       .then(function () { return db.doc("tree/" + treeId).set(leaf); })
       .then(function () {
-        mine = body; rewriting = false; clearDraft();
+        mine = body; rewriting = false; sealBusy = false; clearDraft();
         if (!tree[treeId]) { sealedIds.push(treeId); sealedIds.sort(); }
         tree[treeId] = leaf;
         QUESTIONS.forEach(function (q) { $(q[0]).value = ""; });
@@ -798,14 +736,27 @@
         $("key").value = ""; $("wish").value = "";
         setStatus(st, ""); render(); playSeal(hangMine);
       })
-      .catch(function (e) { setStatus(st, writeError(e), true); $("seal").disabled = false; });
+      .catch(function (e) { sealBusy = false; setStatus(st, writeError(e), true); $("seal").disabled = false; });
   });
   $("rewrite").addEventListener("click", function () {
     rewriting = true;
-    if (mine && typeof mine.wish === "string") $("wish").value = mine.wish;
+    // เติมฉบับเดิมให้ก่อน จะได้แก้เฉพาะส่วนที่อยากแก้ เช่น เพิ่มคำอวยพรถึงทีม
+    if (mine) {
+      QUESTIONS.forEach(function (q) { $(q[0]).value = mine.answers && typeof mine.answers[q[0]] === "string" ? mine.answers[q[0]] : ""; });
+      $("wish").value = typeof mine.wish === "string" ? mine.wish : "";
+      $("key").value = typeof mine.key === "string" ? mine.key : "";
+      var radio = moodOf(mine.mood) ? $("mood-" + mine.mood) : null;
+      if (radio) radio.checked = true;
+    }
     setStatus($("writeStatus"), "ฉบับเดิมยังอยู่จนกว่าคุณจะปิดผนึกฉบับใหม่"); render(); $("q1").focus();
   });
-  $("cancelRewrite").addEventListener("click", function () { rewriting = false; render(); });
+  $("cancelRewrite").addEventListener("click", function () {
+    rewriting = false;
+    QUESTIONS.forEach(function (q) { $(q[0]).value = ""; });
+    $("wish").value = ""; $("key").value = "";
+    var picked = document.querySelector('input[name="mood"]:checked'); if (picked) picked.checked = false;
+    render();
+  });
 
   $("open").addEventListener("click", function () {
     if (!mine) return;
@@ -866,9 +817,9 @@
   }
   $("water").addEventListener("click", function () {
     var c = myCare(), text = cleanText($("noteText").value, TEXT_MAX);
-    if (c.water >= WATER_MAX) return;
+    if (c.notes.length >= WATER_MAX) return;
     if (!text) { setStatus($("careStatus"), "เขียนข้อความให้กำลังใจทีมสั้นๆ ก่อนรดน้ำ", true); $("noteText").focus(); return; }
-    c.water += 1; c.notes.push({ t: text, at: Date.now() });
+    c.notes.push({ t: text, at: Date.now() }); c.water = Math.max(c.water, c.notes.length);
     saveCare(c, function () {
       $("noteText").value = "";
       setStatus($("careStatus"), "รดน้ำแล้ว +" + LIGHT_WATER + " ✨ ข้อความของคุณอยู่ในกำลังใจของทีม");
@@ -894,8 +845,7 @@
     var y = 120 + Math.random() * 290, hw = (y - 30) / 400 * 160 * 0.8;
     var x = 200 + (Math.random() * 2 - 1) * hw;
     c.decos.push({ e: thankPick, x: Math.round(x / 4 * 10) / 10, y: Math.round(y / 5 * 10) / 10, to: thankTo, msg: msg, at: Date.now() });
-    thankPick = null;
-    saveCare(c, function () { setStatus($("careStatus"), "แขวนคำขอบคุณแล้ว +" + LIGHT_DECO + " ✨"); });
+    saveCare(c, function () { thankPick = null; thankTo = ""; renderCare(); setStatus($("careStatus"), "แขวนคำขอบคุณแล้ว +" + LIGHT_DECO + " ✨"); });
   });
   $("decoClear").addEventListener("click", function () { var c = myCare(); c.decos = []; saveCare(c); });
 
@@ -960,7 +910,7 @@
     db.collection("config").onSnapshot(function (snap) {
       var round = null, code = null;
       snap.docs.forEach(function (d) { if (d.id === "round") round = d.data(); if (d.id === "code") code = d.data(); });
-      cfg = parseCfg(round); codeCfg = parseCode(code);
+      cfg = parseCfg(round); codeCfg = parseCode(code); cfgLoaded = true;
       changed();
     }, quiet);
     db.collection("tree").limit(500).onSnapshot(function (snap) {
@@ -993,11 +943,12 @@
     db.collection("capsule").onSnapshot(function (snap) {
       capsuleState = null;
       snap.docs.forEach(function (d) { if (d.id === "state") capsuleState = d.data() || null; });
-      changed();
+      capLoaded = true; changed();
     }, quiet);
     db.collection("wishes").limit(500).onSnapshot(function (snap) {
       wishes = snap.docs.map(function (d) { return cleanText((d.data() || {}).t, TEXT_MAX); }).filter(Boolean);
-      renderAfter();
+      wishIdSet = {}; snap.docs.forEach(function (d) { wishIdSet[d.id] = true; });
+      wishesLoaded = true; changed();
     }, quiet);
   }
 
@@ -1019,11 +970,11 @@
         setStatus(st, "ต้องเข้าสู่ระบบ Claude ก่อนจึงจะปิดผนึกจดหมายได้", true);
         render(); return;
       }
-      subscribe();
+      subscribe(); names([uid]);
       return Promise.all([db.doc(letterPath()).get(), db.doc(goalPath()).get().catch(function () { return null; })]).then(function (snaps) {
         clearTimeout(timer);
-        mine = snaps[0].exists ? snaps[0].data() : null;
-        goal = snaps[1] && snaps[1].exists ? snaps[1].data() : null;
+        mine = snaps[0].exists ? Object.assign({}, snaps[0].data()) : null; // data() ถูก freeze จึงต้องคัดลอกก่อนแก้
+        goal = snaps[1] && snaps[1].exists ? Object.assign({}, snaps[1].data()) : null;
         ready = true; setStatus(st, "");
         if (goal && validId(goal.buddy)) names([goal.buddy]).then(render);
         changed();

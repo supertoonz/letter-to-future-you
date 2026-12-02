@@ -44,7 +44,7 @@ The personal letter is never held back by the team game. Every player can open t
 2. **Care has a recipient.** Every caring action carries words that another person reads.
 3. **Private by default.** A letter belongs to its writer. Sharing is a choice, made one answer at a time.
 4. **Compete with the deadline, not with each other.** Team progress is public; personal progress is private.
-5. **No waiting, nothing lost.** Every action is available from the first minute, with no daily limits. Light and levels only go up. The one fixed date is open day, which the team does together.
+5. **No waiting.** Every action is available from the first minute, with no daily limits, and nothing is taken away for being absent. The one fixed date is open day, which the team does together.
 6. **The game leads to action.** It ends with a team response and a personal goal, not with the reveal.
 
 ## Players and roles
@@ -133,7 +133,7 @@ All animations respect the reduced-motion setting, as today.
 
 ## Light
 
-Light ✨ is the only currency. It is earned, never spent and never lost.
+Light ✨ is the only currency. It is earned and never spent. The only way it goes down is when a player removes their own ornaments.
 
 | Action | Light | Limit |
 |---|---|---|
@@ -141,7 +141,7 @@ Light ✨ is the only currency. It is earned, never spent and never lost.
 | Water the tree with a note | 1 | 5 per player |
 | Hang a thank-you ornament | 2 | 3 per player |
 
-A player who does everything earns 21 Light: 10 for sealing, 5 for watering and 6 for ornaments. Actions on and after open day earn badges, not Light, so the team's result is settled when the letters open.
+A player who does everything earns 21 Light: 10 for sealing, 5 for watering and 6 for ornaments. Watering and thank-yous still earn Light after open day, so a team that has not lit the tree in time can finish afterwards.
 
 ## The tree (team level)
 
@@ -155,7 +155,7 @@ A player who does everything earns 21 Light: 10 for sealing, 5 for watering and 
 | 4 | Lush | 10 | Snowflake and gift ornaments |
 | 5 | Lit | 14 | Lights turn on, the star glows and the capsule's Light lock opens |
 
-The tree never goes down a level. For reference, if 70% of the team seals and those players each water five times and hang two ornaments, the team reaches 13.3 per person, just short of Lit. Lighting the tree needs most of the team to take part fully. The thresholds are starting values kept in the config, to be tuned after the first round. If the host has not set the team size, the page divides by the number of sealed letters, which makes levels much easier to reach.
+The tree drops a level only if players remove ornaments. Once the capsule has opened it stays open whatever happens to the tree. For reference, if 70% of the team seals and those players each water five times and hang two ornaments, the team reaches 13.3 per person, just short of Lit. Lighting the tree needs most of the team to take part fully. The thresholds are starting values kept in the config, to be tuned after the first round. If the host has not set the team size, the page divides by the number of sealed letters, which makes levels much easier to reach.
 
 Mood only colours the envelope. It never changes the tree.
 
@@ -257,7 +257,7 @@ Watering and thanking are open to every player from the first minute, including 
 
 - Each player can water 5 times, at any time. Watering asks for a short encouragement note to the whole team, up to 140 characters.
 - Notes appear in the team feed without the writer's name.
-- Notes are stored under the writer's account, so the host can trace an abusive note. Players are told "shown without your name", not "anonymous".
+- Notes are stored under the writer's account in data every player's page can read. The host can trace an abusive note, and so can a technical teammate. Players are told "shown without your name", not "anonymous".
 
 ### Thank-you ornaments
 
@@ -319,7 +319,7 @@ Watering and thanking are open to every player from the first minute, including 
 | Team wishes | Nobody until the capsule opens, then everyone, without names |
 | Lock status and number of guesses used | Everyone |
 | Envelope colour on the tree | Everyone, without a name |
-| Watering notes | Everyone, shown without a name |
+| Watering notes | Everyone, shown without a name on the page but traceable in the data |
 | Thank-you ornaments | Everyone, with both names |
 | Team Light, tree level, team badges, letters sealed | Everyone, as totals |
 | Shared answers and reactions | Everyone, with names |

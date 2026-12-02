@@ -4,7 +4,9 @@ This plan turns the design in [GAME_DESIGN.md](GAME_DESIGN.md) into work on the 
 
 ## Status on 2 Dec 2026
 
-Phases 0 to 5 and the goal from phase 6 are built in [index.html](index.html), [styles.css](styles.css) and [app.js](app.js). They were built together, not released phase by phase. The page has been tested against a stand-in database in a headless browser; it has not yet been published or tested on the real artifact.
+Phases 0 to 5 and the goal from phase 6 are built in [index.html](index.html), [styles.css](styles.css) and [app.js](app.js). They were built together, not released phase by phase. The pure game rules were then moved into [game.js](game.js). The page is tested by `npm test`: unit checks for the rules, and three play-throughs in a headless browser against a stand-in database. It has not yet been published or tested on the real artifact.
+
+An independent review of the first version found four bugs, all fixed and covered by tests: data loaded from the database is read-only and was being modified, which broke opening a letter and republished the team wish repeatedly; the wish could be published before the config had loaded; and the capsule could close again when Light dropped. Remaining accepted risks are listed in the README.
 
 Built differently from the plan below:
 
