@@ -7,6 +7,9 @@
   var slow = Q.get("slow") || ""; // name of a collection whose updates arrive late, to test load order
   function later(c, fn) { setTimeout(fn, c === slow ? 400 : 0); }
   var store = window.__store = {}, subs = [], seq = 0;
+  // ?keep=1 (used by the local preview) keeps the data across reloads in this browser tab
+  var KEEP = Q.get("keep") === "1", restored = false;
+  function persist() { if (KEEP) try { sessionStorage.setItem("ltf-preview", JSON.stringify(store)); } catch (e) {} }
   var ME = Q.get("me") || "u_a";
   // the real database delivers frozen data; freezing here catches code that mutates it
   function deepFreeze(o) { if (o && typeof o === "object") { Object.keys(o).forEach(function (k) { deepFreeze(o[k]); }); Object.freeze(o); } return o; }
@@ -18,9 +21,9 @@
     return {
       id: p.split("/").pop(), path: p,
       get: function () { return Promise.resolve(snapDoc(p)); },
-      set: function (d) { store[p] = JSON.parse(JSON.stringify(d)); fire(parent(p)); return Promise.resolve(); },
-      update: function (d) { if (store[p] === undefined) return Promise.reject({ code: "invalid_argument" }); Object.assign(store[p], JSON.parse(JSON.stringify(d))); fire(parent(p)); return Promise.resolve(); },
-      delete: function () { delete store[p]; fire(parent(p)); return Promise.resolve(); }
+      set: function (d) { store[p] = JSON.parse(JSON.stringify(d)); persist(); fire(parent(p)); return Promise.resolve(); },
+      update: function (d) { if (store[p] === undefined) return Promise.reject({ code: "invalid_argument" }); Object.assign(store[p], JSON.parse(JSON.stringify(d))); persist(); fire(parent(p)); return Promise.resolve(); },
+      delete: function () { delete store[p]; persist(); fire(parent(p)); return Promise.resolve(); }
     };
   }
   function col(c) {
@@ -40,6 +43,8 @@
     search: function (q) { return Promise.resolve(Object.keys(people).filter(function (i) { return people[i].toLowerCase().indexOf(q.toLowerCase()) >= 0; }).map(function (i) { return { id: i, name: people[i] }; })); }
   };
   window.claude = { use: function (n) { return Promise.resolve(n === "db" ? db : n === "user" ? user : null); } };
+  if (KEEP) try { var saved = JSON.parse(sessionStorage.getItem("ltf-preview") || "null"); if (saved) { Object.assign(store, saved); restored = true; } } catch (e) {}
+  if (restored) return;
   // other players already in the game
   store["tree/t1"] = { mood: "tired" }; store["tree/t2"] = { mood: "down" }; store["tree/t3"] = { mood: "proud" }; store["tree/t4"] = { mood: "worried" };
   store["care/u_b"] = { water: 9, day: "2026-12-01", decos: [{ e: 0, x: 50, y: 50 }] };

@@ -9,6 +9,7 @@ A year-end reflection page played as a co-operative team game. Static page publi
 ## Commands
 
 - `npm test` runs every check. It needs Google Chrome; set `CHROME` to the browser binary if it is not in the default macOS location.
+- `npm run preview` opens the page locally with a stand-in database. `npm run preview:openday` does the same with the clock set to open day.
 
 ## Rules
 
@@ -23,15 +24,17 @@ A year-end reflection page played as a co-operative team game. Static page publi
 
 These are the project's own rules. They are written as checks a reviewer can answer yes or no, not as general principles.
 
+- **One file per area of the game.** `game.js` (pure rules), `state.js` (shared state, constants, helpers, live data), `letter.js`, `tree.js`, `capsule.js`, `progress.js`, and `main.js` (render everything, start up). They are plain scripts loaded in that order by `index.html`.
+- **How files share things.** All mutable state lives in one object, `S`, defined in `state.js`. Each file is wrapped in `(function (L) { ... })(window.Letter)`. Constants and helpers from `state.js` are named once at the top of the file (`var $ = L.$`). A function from any other file is called as `L.name()`, and a file lists what it offers others at its end (`L.name = name`). Do not add other globals.
 - **Three layers, kept apart.**
   - Rules: pure calculation, in `game.js`. No `document`, no `window.claude`, no database. Everything here has a unit test.
   - Render: functions named `render...`. They read state and write the page. They never write to the database and never change state.
   - Actions: event handlers. They validate input, write to the database, update state, then call `render()` or `changed()`.
 - **One function, one job.** If describing a function needs the word "and", split it. Keep functions under about 40 lines.
-- **One file, one area of the game.** A new feature gets its own section with a `// ----------` heading, or its own file once a file passes about 600 lines. Do not grow an existing function to fit a new feature.
+- **New feature, new home.** A feature that belongs to an existing area goes in that area's file. A new area gets a new file, as does any file that passes about 400 lines. Do not grow an existing function to fit a new feature.
 - **Derive, do not store.** Light, level, badges, quest status and lock status are calculated from saved data every time.
 - **Validate at the boundary.** Anything read from the database passes through a `clean...` or `parse...` function before use. Data from the database is read-only: copy it before changing it.
-- **Database updates only change state.** A live-update callback sets state and calls `changed()`. The only writes not started by a person's click are the three guarded ones in `changed()` (dealing a clue, marking the capsule open, publishing the wish). Do not add another without a guard that makes it run at most once.
+- **Database updates only change state.** A live-update callback sets state and calls `changed()`. The only writes not started by a person's click are the three guarded ones called from `changed()` in `main.js` (dealing a clue, marking the capsule open, publishing the wish). Do not add another without a guard that makes it run at most once.
 - **Name each number once.** Limits and thresholds are constants at the top of the file or values in the config document, never repeated inline.
 - **No structure for its own sake.** No classes, frameworks, or helper layers for something used once. Three similar lines are better than an abstraction nobody needs yet.
 
