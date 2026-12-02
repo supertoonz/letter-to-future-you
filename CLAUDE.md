@@ -46,4 +46,17 @@ Definitions are in `.claude/agents/`:
 - `reviewer` reviews a branch before merge and returns PASS or FAIL. Read-only.
 - `structure-checker` checks the repository against its expected layout. Read-only.
 
-The order is: structure-checker, then builder on a branch, then reviewer, then merge only on PASS.
+## How work flows
+
+The main session acts as the lead. It splits the work, hands pieces to agents, and is the only one that merges. Follow these steps for any change larger than a one-line fix.
+
+1. **Plan.** List the pieces of work and which file each one touches. Two pieces that touch the same file are done one after the other, not in parallel.
+2. **Check the ground.** Run `structure-checker` before a round of several pieces, and fix what it reports first.
+3. **Build.** One branch per piece, named `feature/...`, `fix/...`, `refactor/...` or `docs/...`. Give the piece to a `builder`, in its own worktree when pieces run in parallel. The lead may build a piece itself when it already holds the context; it still uses a branch.
+4. **Test.** `npm test` must pass on the branch. Changed behaviour needs a check that would have failed before the change.
+5. **Review.** A `reviewer` that did not write the code reviews the branch. Give it the branch and what the change claims to do, not an opinion on whether it is correct.
+6. **Fix and re-review.** On FAIL, fix on the same branch and review again. On PASS, fix any "risk" finding that touches privacy or stored data before merging; other findings can be listed as follow-ups.
+7. **Merge.** The lead merges into `main` with a merge commit that names the review verdict, then runs `npm test` on `main`.
+8. **Report.** Tell the person what was merged, what the reviewer found, and what was left undone.
+
+What only a person decides: publishing to the artifact, pushing to a remote, deleting branches, and accepting a risk the reviewer raised about privacy or real people's data.
